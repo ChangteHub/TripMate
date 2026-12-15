@@ -29,6 +29,11 @@ server {
         limit_req zone=tripmate_api burst=20 nodelay;
         proxy_pass http://127.0.0.1:18087;
     }
+    # Revalidate the entry page and module graph on navigation, keep photo caching.
+    location ~ ^/(?:[^/]+\.(?:html|js|css))?$ {
+        add_header Cache-Control "no-cache" always;
+        proxy_pass http://127.0.0.1:18087;
+    }
     location / {
         proxy_pass http://127.0.0.1:18087;
     }

@@ -15,6 +15,8 @@ python scripts/import_seed.py
 
 ## Linux 服务器
 
+发布前端改动时，在项目根目录运行 `python scripts/version_web.py`，再同步 `web/` 文件夹。脚本会按文件内容更新 HTML 和模块引用中的版本号，避免手机浏览器混用新旧脚本。可用 `python scripts/version_web.py --check` 检查是否有遗漏。
+
 以下是 Debian 或 Ubuntu 的构建命令。将源码、CMakeLists.txt、vendor、web、database、scripts、data/seed 放在同一项目根目录。生产数据库放在持久化目录中，服务用户需对该目录和数据库有写权限。版本更新时使用增量导入保留已有旅行。
 
 ```sh

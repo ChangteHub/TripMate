@@ -304,7 +304,7 @@ body:has(.viewer[open]){overflow:hidden}
   .explore{min-height:26dvh;padding:68px 5% 12px}
   .explore em{font-size:1.65rem}
   .result img{aspect-ratio:auto;height:clamp(80px,calc(25dvh - 104px),175px)}
-  .result .caption{font-size:.85rem;padding:.4em;gap:.1em}
+  .result .caption{font-size:.85rem;padding:.4em;gap:.1em;flex-wrap:nowrap}
   .result .caption h3{font-size:1.05rem}
   .result .caption span{display:none}
   .detail{min-height:max(226px,32dvh);padding:68px 5% 18px}

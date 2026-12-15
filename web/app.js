@@ -1,6 +1,6 @@
-import { $,app,api,state,escape as h,icon,flight,photo,place,heart,cards,banner,tabs,options,empty,toast,dialog } from './ui.js'
-import { newTrip,myTrips,showPlan,preview } from './planner.js'
-import { photoIds } from './photos.js'
+import { $,app,api,state,escape as h,icon,flight,photo,place,heart,cards,banner,tabs,options,empty,toast,dialog } from './ui.js?v=b9a3d789fe56'
+import { newTrip,myTrips,showPlan,preview } from './planner.js?v=014a5d3e57c5'
+import { photoIds } from './photos.js?v=2824f2a6035c'
 
 const nav = [['home','首页'],['explore','探索目的地'],['trips','我的旅行'],['favorites','收藏夹']]
 const categories=['全部','自然风光','历史人文','城市漫游','亲子旅行','美食街区']
