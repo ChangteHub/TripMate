@@ -1,0 +1,27 @@
+{
+  "dataset": "local_foods",
+  "version": "1.3.0",
+  "batch": "b6",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 90101, "destination_id": 901, "name": "生煎馒头", "description": "上海经典小吃，发酵面皮包肉馅，底部煎至金黄酥脆，撒芝麻葱花，咬开有汤汁，常配咖喱牛肉汤。", "tags": "小吃,早餐", "image_path": null, "source": "上海地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 90102, "destination_id": 901, "name": "南翔小笼馒头", "description": "皮薄馅多、汤汁丰盈的小笼包，以豫园南翔馒头店闻名，蘸姜丝醋食用。", "tags": "小吃,非遗风味", "image_path": null, "source": "上海地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 90103, "destination_id": 901, "name": "本帮红烧肉", "description": "浓油赤酱的上海本帮代表菜，五花肉加糖、酱油慢烧，色泽红亮、肥而不腻、口味偏甜。", "tags": "本帮菜,浓油赤酱", "image_path": null, "source": "上海地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 80101, "destination_id": 801, "name": "锅包肉", "description": "哈尔滨代表东北菜，肉片挂糊炸至酥脆后烹酸甜汁，外酥里嫩、酸甜开胃。", "tags": "东北菜,酸甜", "image_path": null, "source": "哈尔滨地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 80102, "destination_id": 801, "name": "哈尔滨红肠", "description": "受俄式灌肠影响的熏煮香肠，蒜香浓郁，可直接切片食用或配列巴、格瓦斯，是常见伴手礼。", "tags": "卤味熏腊,伴手礼", "image_path": null, "source": "哈尔滨地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 80103, "destination_id": 801, "name": "铁锅炖", "description": "东北特色炖菜，大铁锅中炖鱼、大鹅或排骨，配玉米饼、土豆、粉条等，适合多人围食。", "tags": "炖菜,东北菜,聚餐", "image_path": null, "source": "哈尔滨地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 60101, "destination_id": 601, "name": "大连焖子", "description": "地瓜粉块煎至焦香，拌芝麻酱、蒜水和酱油，是大连街头常见小吃。", "tags": "小吃,煎制", "image_path": null, "source": "大连地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 60102, "destination_id": 601, "name": "海菜包子", "description": "以海菜（如海青菜、紫菜类）配肉馅或素馅蒸制的大连特色包子，鲜味突出。", "tags": "海鲜,主食", "image_path": null, "source": "大连地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 60103, "destination_id": 601, "name": "清蒸鲍鱼", "description": "大连沿海盛产鲍鱼，清蒸或蒜蓉蒸最能体现鲜甜，是当地海鲜代表菜之一。", "tags": "海鲜,清蒸", "image_path": null, "source": "大连地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 120101, "destination_id": 1201, "name": "臭鳜鱼", "description": "徽菜代表，鳜鱼经腌制发酵后烧製，闻着微臭、蒜瓣肉紧实，配笋丁、肉末红烧。", "tags": "徽菜,发酵风味", "image_path": null, "source": "徽州地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 120102, "destination_id": 1201, "name": "毛豆腐", "description": "表面长有白色菌丝的发酵豆腐，煎至金黄后蘸辣酱，是徽州特色小吃。", "tags": "小吃,发酵", "image_path": null, "source": "徽州地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 120103, "destination_id": 1201, "name": "黄山烧饼", "description": "又称蟹壳黄，酥皮内包梅干菜和肥肉丁，烘烤后咸香酥脆，便于携带。", "tags": "小吃,酥饼,伴手礼", "image_path": null, "source": "徽州地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 280101, "destination_id": 2801, "name": "驴肉黄面", "description": "敦煌代表面食，手工拉制的黄面配酱驴肉和卤汁，面细筋道、驴肉鲜香。", "tags": "面食,驴肉", "image_path": null, "source": "敦煌地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 280102, "destination_id": 2801, "name": "羊肉粉汤", "description": "西北常见汤食，羊肉汤中放粉条、羊肉片、萝卜和香菜，冬季暖身，常配烧饼。", "tags": "汤食,羊肉", "image_path": null, "source": "敦煌地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 280103, "destination_id": 2801, "name": "杏皮水", "description": "以敦煌特产李广杏干熬制的酸甜饮品，冰镇后解渴消暑，是当地常见特色饮料。", "tags": "饮品,酸甜", "image_path": null, "source": "敦煌地方饮食公开资料", "verified_at": "2026-12-15"}
+  ]
+}

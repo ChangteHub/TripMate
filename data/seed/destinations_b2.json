@@ -1,0 +1,74 @@
+{
+  "dataset": "destinations",
+  "version": "1.1.0",
+  "batch": "b2",
+  "description": "第二批：北京、重庆、西安、杭州、苏州。信息核验日期 2026-12-15，易变票务以官方公告为准。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {
+      "id": 101,
+      "province_id": 1,
+      "city_name": "北京市",
+      "name": "北京中轴线与皇家园林",
+      "description": "以故宫、天安门、天坛为核心的中轴线皇家文化区，串联颐和园与八达岭长城，是首次到北京的经典行程，适合3-5天的历史人文与亲子旅行。",
+      "travel_types": "历史,人文,亲子,摄影,休闲",
+      "best_seasons": "4-5月、9-10月，秋高气爽；夏季炎热多雨，冬季寒冷但可看雪景",
+      "recommended_days": 4,
+      "cover_image": null,
+      "source": "故宫博物院、天坛公园、颐和园、八达岭长城等景区官方公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2201,
+      "province_id": 22,
+      "city_name": "重庆市",
+      "name": "重庆山城都市",
+      "description": "渝中半岛立体都市景观代表，洪崖洞夜景、长江索道、轻轨穿楼与磁器口古镇集中体现山城地貌和码头文化，适合2-4天的美食与城市摄影之旅。",
+      "travel_types": "人文,美食,摄影,休闲,历史",
+      "best_seasons": "3-5月、9-11月；夏季高温闷热，注意防暑",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "重庆市渝中区人民政府A级景区信息、长江索道官方公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2701,
+      "province_id": 27,
+      "city_name": "西安市",
+      "name": "西安古都与兵马俑",
+      "description": "十三朝古都核心区，以秦始皇兵马俑、西安城墙、大雁塔和陕西历史博物馆为代表，周秦汉唐历史遗存密集，适合3天左右的历史文化旅行。",
+      "travel_types": "历史,人文,摄影,美食,亲子",
+      "best_seasons": "3-5月、9-11月；夏季炎热，冬季较冷",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "秦始皇帝陵博物院、西安城墙及陕西历史博物馆等官方公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1101,
+      "province_id": 11,
+      "city_name": "杭州市",
+      "name": "杭州西湖与灵隐",
+      "description": "以西湖世界文化景观为核心，串联灵隐飞来峰、雷峰塔与西溪湿地，湖山、古寺与湿地层次丰富，适合2-3天的休闲、摄影与人文之旅。",
+      "travel_types": "自然,人文,摄影,休闲,亲子",
+      "best_seasons": "3-5月春花与9-11月秋景较佳；夏季西湖湿热，可赏荷",
+      "recommended_days": 2,
+      "cover_image": null,
+      "source": "杭州西湖风景名胜区管委会、杭州灵隐寺官方公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1001,
+      "province_id": 10,
+      "city_name": "苏州市",
+      "name": "苏州古典园林与古城",
+      "description": "以拙政园、留园为代表的苏州古典园林世界遗产，搭配虎丘与山塘街，呈现江南水城“一步一景”的造园美学和市井生活，适合2天左右的慢游。",
+      "travel_types": "历史,人文,摄影,休闲,美食",
+      "best_seasons": "3-5月、9-11月；夏季闷热，园林水景与荷花较有特色",
+      "recommended_days": 2,
+      "cover_image": null,
+      "source": "苏州市人民政府、苏州市园林和绿化管理局及拙政园官方购票信息",
+      "verified_at": "2026-12-15"
+    }
+  ]
+}

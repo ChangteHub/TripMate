@@ -1,0 +1,27 @@
+{
+  "dataset": "local_foods",
+  "version": "1.2.0",
+  "batch": "b4",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 230301, "destination_id": 2303, "name": "青城山老腊肉", "description": "经腌制、烟熏和晾干的山区猪肉，切片蒸、炒蒜苗或配笋干，咸香有嚼劲。", "tags": "腊肉,川菜,山珍", "image_path": null, "source": "成都都江堰地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 230302, "destination_id": 2303, "name": "白果炖鸡", "description": "青城山一带常见汤菜，以白果（银杏）与土鸡慢炖，汤味清鲜。", "tags": "汤菜,清淡", "image_path": null, "source": "都江堰地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 230303, "destination_id": 2303, "name": "渣渣面", "description": "都江堰、崇州一带常见面食，配酥脆肉臊和红油，可搭配蹄花汤食用。", "tags": "面食,小吃", "image_path": null, "source": "成都地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 230401, "destination_id": 2304, "name": "跷脚牛肉", "description": "乐山代表汤食，以牛骨、牛杂和牛肉片现烫，蘸干辣椒碟，汤鲜肉嫩。", "tags": "牛肉,汤食,乐山名菜", "image_path": null, "source": "乐山地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 230402, "destination_id": 2304, "name": "钵钵鸡", "description": "食材煮熟后串签浸泡在红油或藤椒味钵底中，冷吃入味，是乐山常见小吃。", "tags": "小吃,麻辣,冷串", "image_path": null, "source": "乐山地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 230403, "destination_id": 2304, "name": "甜皮鸭", "description": "乐山特色卤鸭，外皮刷糖色，甜咸适口、皮脆肉嫩。", "tags": "卤味,甜咸", "image_path": null, "source": "乐山地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 100201, "destination_id": 1002, "name": "盐水鸭", "description": "南京代表菜，鸭肉经盐渍和卤制，皮白肉嫩、咸鲜清淡，桂花季前后常称桂花鸭。", "tags": "金陵菜,凉菜", "image_path": null, "source": "南京地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 100202, "destination_id": 1002, "name": "鸭血粉丝汤", "description": "以鸭血、鸭肠、鸭肝和粉丝煮成的鲜汤小吃，可加锅巴或配鸭油酥烧饼。", "tags": "小吃,汤食", "image_path": null, "source": "南京地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 100203, "destination_id": 1002, "name": "牛肉锅贴", "description": "南京常见清真小吃，饺子煎至底部金黄酥脆，内馅牛肉多汁。", "tags": "小吃,煎制,清真", "image_path": null, "source": "南京地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 130101, "destination_id": 1301, "name": "沙茶面", "description": "厦门代表面食，以沙茶酱熬制浓汤，配豆腐、大肠、虾仁、鱿鱼等浇头。", "tags": "面食,沙茶,闽南风味", "image_path": null, "source": "厦门地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 130102, "destination_id": 1301, "name": "海蛎煎", "description": "闽南常见小吃，海蛎与地瓜粉、鸡蛋同煎，蘸甜辣酱食用，外脆内软。", "tags": "海鲜,小吃", "image_path": null, "source": "厦门地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 130103, "destination_id": 1301, "name": "姜母鸭", "description": "以老姜、麻油和鸭肉慢炖的闽南滋补菜，香气浓郁，适合秋冬。", "tags": "炖菜,闽南风味", "image_path": null, "source": "厦门地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 150101, "destination_id": 1501, "name": "辣炒蛤蜊", "description": "青岛常见海鲜家常菜，花蛤配辣椒、葱姜爆炒，鲜辣多汁，常配袋装啤酒。", "tags": "海鲜,辣炒", "image_path": null, "source": "青岛地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 150102, "destination_id": 1501, "name": "鲅鱼水饺", "description": "以鲅鱼肉为主调馅的胶东水饺，个头较大、肉质细嫩，是青岛代表主食之一。", "tags": "海鲜,水饺,胶东菜", "image_path": null, "source": "青岛地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 150103, "destination_id": 1501, "name": "海菜凉粉", "description": "以海菜熬制的透明凉粉，拌蒜泥、香醋和香菜，清爽开胃，是青岛夏季小吃。", "tags": "小吃,消暑", "image_path": null, "source": "青岛地方饮食公开资料", "verified_at": "2026-12-15"}
+  ]
+}

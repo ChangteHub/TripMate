@@ -1,0 +1,74 @@
+{
+  "dataset": "destinations",
+  "version": "1.2.0",
+  "batch": "b5",
+  "description": "第五批：长沙、武汉、洛阳、贵阳（含黄果树）、大理。核验日期 2026-12-15。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {
+      "id": 1802,
+      "province_id": 18,
+      "city_name": "长沙市",
+      "name": "长沙星城山水洲城",
+      "description": "以橘子洲、岳麓山、湖南博物院和湘江夜景为代表，兼具湖湘历史、红色文化与发达的小吃夜经济，适合2-3天城市休闲游。",
+      "travel_types": "历史,人文,美食,休闲,摄影",
+      "best_seasons": "3-5月、9-11月；夏季炎热，注意防暑",
+      "recommended_days": 2,
+      "cover_image": null,
+      "source": "湖南博物院、岳麓山景区及长沙文旅公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1701,
+      "province_id": 17,
+      "city_name": "武汉市",
+      "name": "武汉江城名楼东湖",
+      "description": "长江与汉江交汇的江城，黄鹤楼、东湖、湖北省博物馆和江汉路近代建筑群集中，适合2-3天历史人文与湖滨休闲游。",
+      "travel_types": "历史,人文,自然,美食,摄影",
+      "best_seasons": "3-5月（樱花季）、9-11月；夏季闷热",
+      "recommended_days": 2,
+      "cover_image": null,
+      "source": "湖北省博物馆、武汉文旅及黄鹤楼公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1601,
+      "province_id": 16,
+      "city_name": "洛阳市",
+      "name": "洛阳古都石窟牡丹",
+      "description": "十三朝古都，龙门石窟、白马寺、洛阳老城与周边老君山构成历史和山水组合，每年4月牡丹文化节客流集中，适合2-4天。",
+      "travel_types": "历史,人文,自然,摄影,美食",
+      "best_seasons": "4月牡丹花期、9-11月秋高气爽；冬季部分山地景区较冷",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "龙门石窟研究院、洛阳市文广旅局及景区公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2401,
+      "province_id": 24,
+      "city_name": "贵阳市",
+      "name": "贵阳与黄果树瀑布",
+      "description": "以贵阳为集散中心，可游甲秀楼、黔灵山、青岩古镇，并前往安顺黄果树瀑布群，夏季水量充沛、气候凉爽，适合3-4天避暑山水游。",
+      "travel_types": "自然,人文,美食,亲子,摄影",
+      "best_seasons": "6-9月瀑布水量大且避暑；春秋气候舒适",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "黄果树景区、安顺市政府及贵阳文旅公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2502,
+      "province_id": 25,
+      "city_name": "大理市",
+      "name": "大理苍山洱海古城",
+      "description": "苍山洱海环绕的大理古城与喜洲、双廊等白族村镇，融合湖景、民俗、咖啡民宿与骑行慢生活，适合3-5天休闲度假。",
+      "travel_types": "自然,人文,休闲,摄影,美食",
+      "best_seasons": "3-5月、9-11月；冬春昼夜温差大且风大，夏季注意降雨",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "大理文旅、崇圣寺三塔及洱海游船公开票务信息",
+      "verified_at": "2026-12-15"
+    }
+  ]
+}

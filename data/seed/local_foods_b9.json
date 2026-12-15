@@ -1,0 +1,19 @@
+{
+  "dataset": "local_foods",
+  "version": "1.6.0",
+  "batch": "b9",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 320101, "destination_id": 3201, "name": "牛肉面", "description": "台北代表小吃之一，分红烧与清炖，牛骨汤配牛腩、面条和酸菜，浓郁饱腹。", "tags": "面食,牛肉", "image_path": null, "source": "台北饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 320102, "destination_id": 3201, "name": "小笼包", "description": "薄皮裹汤汁与肉馅的蒸包，蘸姜丝醋食用，台北多家名店以现包现蒸著称。", "tags": "小吃,点心", "image_path": null, "source": "台北饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 320103, "destination_id": 3201, "name": "蚵仔煎与夜市小吃", "description": "蚵仔配鸡蛋、青菜和粉浆煎制，淋甜辣酱；士林、饶河等夜市还有鸡排、盐酥鸡、珍珠奶茶等。", "tags": "夜市,小吃,海鲜", "image_path": null, "source": "台北夜市饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 330101, "destination_id": 3301, "name": "港式饮茶点心", "description": "虾饺、烧卖、叉烧包、肠粉等一盅两件，是香港早茶文化代表，可在传统茶楼或连锁点心店体验。", "tags": "点心,粤菜", "image_path": null, "source": "香港饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 330102, "destination_id": 3301, "name": "云吞面与鱼蛋粉", "description": "鲜虾云吞配竹升面和大地鱼汤底，或咖喱鱼蛋、鱼蛋粉，是常见的港式快餐味道。", "tags": "面食,小吃", "image_path": null, "source": "香港饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 330103, "destination_id": 3301, "name": "菠萝油与丝袜奶茶", "description": "热菠萝包夹冰黄油，配茶香浓郁的丝袜奶茶，是港式茶餐厅经典组合。", "tags": "茶餐厅,饮品", "image_path": null, "source": "香港饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 340101, "destination_id": 3401, "name": "葡式蛋挞", "description": "澳门代表小吃，酥皮包裹焦糖斑点的蛋奶馅，热食香脆，以路环和本岛多家饼店知名。", "tags": "甜点,葡式风味", "image_path": null, "source": "澳门饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 340102, "destination_id": 3401, "name": "葡国鸡", "description": "澳门土生葡菜代表，鸡肉配土豆、洋葱、椰汁和葡式香肠焗制，汤汁浓郁，常配米饭。", "tags": "土生葡菜,炖菜", "image_path": null, "source": "澳门土生料理公开资料", "verified_at": "2026-12-15"},
+    {"id": 340103, "destination_id": 3401, "name": "猪扒包与杏仁饼", "description": "炭烤面包夹煎制猪扒的澳门小吃；杏仁饼则是常见手信，以绿豆粉和杏仁烤制，酥香易携带。", "tags": "小吃,手信", "image_path": null, "source": "澳门饮食公开资料", "verified_at": "2026-12-15"}
+  ]
+}

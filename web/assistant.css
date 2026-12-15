@@ -1,0 +1,61 @@
+#notice{font-size:.78em;color:#556867}
+#create:has(#notice:not([hidden])){gap:.25rem}
+#create:has(#notice:not([hidden])) h3{margin-top:.18em}
+.mode select{max-width:10em}
+.season-wrap{position:relative;display:flow-root}
+#ask{position:absolute;top:calc(2dvh + .9em);right:.9em;background:#fffdf6;color:#045e62;
+  box-shadow:0 4px 14px #022b3d40;font-size:.92em;padding:.5em .94em}
+#ask:hover{transform:translateY(-2px);background:#dcfff7}
+.season-wrap:has(#ask) .season{padding-top:3.8em}
+body:has(#assistant[open]){overflow:hidden}
+#assistant{margin:0 0 0 auto;width:min(456px,100%);max-width:none;max-height:none;height:100dvh;
+  padding:0;border-radius:24px 0 0 24px;box-shadow:-10px 0 50px #082a3940;font-size:16px}
+#assistant[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#assistant::backdrop{background:#051d2e55;backdrop-filter:blur(2px)}
+.chat-cover{padding:1.2em 1.42em;color:white;background:linear-gradient(90deg,#052d49b8,#082c4218),url(/assets/train.webp) 80% center/cover}
+.chat-cover .between span{color:#ffeab0;font-weight:600;letter-spacing:.05em}
+.chat-cover .between button{width:2em;height:2em;border-radius:50%;background:#03384766}
+.chat-cover h2{font-size:2em;margin:.36em 0 .5em}
+.chat-city{display:flex;align-items:center;gap:.32em;font-size:.92em}
+.chat-city select{border:1px solid #fffa;background:#09384873;border-radius:22px;padding:.35em .6em; margin-left:.6em}
+.chat-city option{background:white;color:var(--ink)}
+.messages{padding:1.25em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.bubble,.proposal{padding:.88em 1em;background:white;border:1px solid #ebe7df;border-radius:18px 18px 18px 4px;font-size:.96em;line-height:1.65;margin-bottom:.9em;overflow-wrap:anywhere}
+.bubble{width:fit-content;max-width:92%;white-space:pre-wrap}
+.bubble.mine{background:var(--teal);color:white;margin-left:auto;border-radius:18px 18px 4px;border:none}
+.bubble.pending{color:var(--teal)}
+.prompts{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:1em}
+.prompts button{font-size:.9em;background:#e2f1ed;color:#056465;border-radius:24px;padding:.52em .92em}
+.prompts button:hover{background:#cae6df}
+.proposal{border:1px solid #a5ccc5;border-radius:16px}
+.proposal b,.proposal time{color:var(--teal)}
+.proposal p{font-size:.87em;color:#526566;line-height:1.6;margin:.4em 0}
+.proposal>div{padding:.64em 0;border-top:1px solid #e6eeeb}
+.proposal time{font-size:.89em;margin-right:1em}
+.proposal footer{display:flex;justify-content:space-between;align-items:center;font-size:.9em;color:var(--teal);height:auto;line-height:1.4;gap:.5em}
+.proposal button{font-size:1em}
+.composer{padding:.9em 1.2em max(.9em,env(safe-area-inset-bottom));border-top:1px solid #e9e5dd}
+.composer>div{display:flex;gap:.7em;align-items:center;border:1px solid #bfceca;border-radius:20px;padding:.68em .8em;background:white}
+.composer>div:focus-within{border-color:var(--teal)}
+.composer textarea{resize:none;flex:1;outline:none}
+.composer button{width:2.65em;height:2.65em;padding:0}
+.composer small{display:block;font-size:.74em;color:#536666;margin-top:.65em}
+@media(max-width:800px){
+  .season-wrap:has(#ask) .season{height:100%;margin-top:0}
+  #ask{top:.7em;right:.7em;font-size:.85em}
+  #notice{font-size:.7em}
+}
+@media(max-width:600px){
+  .season-wrap:has(#ask) .season{padding:1em}
+  #ask{position:fixed;right:1em;bottom:max(1.4em,env(safe-area-inset-bottom));top:auto;z-index:2;background:var(--teal);color:white;border:1px solid #fff9}
+  #ask:hover{background:#004d54}
+  #assistant{border-radius:0}
+  .chat-cover{padding:1em 1.2em}
+  .chat-cover h2{margin:.15em 0 .4em;font-size:1.65em}
+  .mode{gap:.25em}
+  .mode select{max-width:8em}
+}
+@media(prefers-reduced-motion:no-preference){
+  #assistant[open]{animation:slide-in .24s ease-out}
+  @keyframes slide-in{from{transform:translateX(90%)}to{transform:translateX(0)}}
+}

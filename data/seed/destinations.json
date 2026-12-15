@@ -1,0 +1,34 @@
+{
+  "dataset": "destinations",
+  "version": "1.0.0",
+  "description": "首批目的地组示例。ID规则：province_id*100+省内序号，如四川(23)成都=2301。其余省份按批次追加。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {
+      "id": 2301,
+      "province_id": 23,
+      "city_name": "成都市",
+      "name": "成都城市旅游",
+      "description": "四川省省会，国家历史文化名城，兼具大熊猫生态资源、三国与诗歌文化遗存和发达的美食市井文化，适合2-4天的城市休闲与美食之旅。",
+      "travel_types": "人文,美食,休闲,亲子,历史",
+      "best_seasons": "3-5月、9-11月，气候较舒适；夏季闷热多雨，注意防暑防雨",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "成都市文化广电旅游局公开文旅资料及各景区官方公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2302,
+      "province_id": 23,
+      "city_name": "阿坝藏族羌族自治州",
+      "name": "九寨沟及周边",
+      "description": "以世界自然遗产九寨沟为核心，联动黄龙钙华彩池的高原山水旅游区，适合秋季彩林季与夏季避暑，通常需2-4天并注意高原反应。",
+      "travel_types": "自然,摄影,避暑,民族风情",
+      "best_seasons": "9月下旬至11月上旬彩林观赏期；夏季水量充沛、气候凉爽；冬季部分景观开放，以官方公告为准",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "九寨沟景区、黄龙景区官方公开信息及阿坝州文化体育和旅游局公开资料",
+      "verified_at": "2026-12-15"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "dataset": "travel_tips",
+  "version": "1.0.0",
+  "description": "目的地旅行提示示例；时效性政策以官方最新公告为准。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 230101, "destination_id": 2301, "category": "预约", "content": "成都大熊猫繁育研究基地、武侯祠等热门景区实行实名预约或购票限流，节假日建议提前通过官方渠道预订，并携带有效证件。", "season": null, "source": "各景区官方公开提示", "verified_at": "2026-12-15"},
+    {"id": 230102, "destination_id": 2301, "category": "气候", "content": "成都夏季高温多雨、闷热感明显，冬季湿冷、日照较少；出行前查看临近天气预报，夏季携带雨具并注意防暑。", "season": "夏季,冬季", "source": "公开气候资料", "verified_at": "2026-12-15"},
+    {"id": 230103, "destination_id": 2301, "category": "交通", "content": "成都市区以地铁和公交为主，早晚高峰拥堵；前往都江堰、青城山可利用城际铁路，跨区域出行预留充足时间。", "season": null, "source": "公开交通出行资料", "verified_at": "2026-12-15"},
+    {"id": 230104, "destination_id": 2301, "category": "消费", "content": "热门街区餐饮和伴手礼价格通常高于市区，建议明码标价后再消费；火锅、串串等可提前线上取号减少排队。", "season": null, "source": "公开旅游消费提示", "verified_at": "2026-12-15"},
+    {"id": 230201, "destination_id": 2302, "category": "安全", "content": "九寨沟、黄龙地处较高海拔区域，应避免剧烈运动，注意保暖、防晒和补水；如出现明显高反症状应及时休息、就医或下撤。", "season": null, "source": "景区官方游览提示及公开高原出行建议", "verified_at": "2026-12-15"},
+    {"id": 230202, "destination_id": 2302, "category": "预约", "content": "九寨沟等景区旺季限流且实名预约，门票与观光车票可能提前售罄，务必通过官方渠道提前预订，勿轻信非正规售票渠道。", "season": "秋季,节假日", "source": "九寨沟景区官方公开提示", "verified_at": "2026-12-15"},
+    {"id": 230203, "destination_id": 2302, "category": "交通", "content": "山区公路路程较长，天气变化可能影响通行或航班，建议预留弹性行程，关注道路交通管制和航班动态。", "season": null, "source": "公开交通出行提示", "verified_at": "2026-12-15"}
+  ]
+}

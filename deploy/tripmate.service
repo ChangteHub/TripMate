@@ -1,0 +1,24 @@
+[Unit]
+Description=TripMate travel planner
+After=network-online.target
+
+[Service]
+User=tripmate
+Group=tripmate
+WorkingDirectory=/opt/tripmate
+EnvironmentFile=/etc/tripmate/service.env
+ExecStart=/opt/tripmate/build/tripmate
+Restart=on-failure
+RestartSec=5
+StateDirectory=tripmate
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+MemoryMax=300M
+TasksMax=48
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

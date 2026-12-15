@@ -1,0 +1,22 @@
+{
+  "dataset": "travel_tips",
+  "version": "1.1.0",
+  "batch": "b2",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 10101, "destination_id": 101, "category": "预约", "content": "故宫、国家博物馆等热门场馆需提前实名预约，故宫通常提前7日20:00放票且周一闭馆（法定节假日除外）；务必通过官方小程序，勿信第三方代约。", "season": null, "source": "故宫博物院官方公告", "verified_at": "2026-12-15"},
+    {"id": 10102, "destination_id": 101, "category": "交通", "content": "北京核心景区周边拥堵且停车困难，优先选择地铁；看升旗、爬长城等早出行程提前查询首班车或正规旅游交通。", "season": null, "source": "北京公共交通公开信息", "verified_at": "2026-12-15"},
+
+    {"id": 220101, "destination_id": 2201, "category": "交通", "content": "重庆为立体山城，导航距离与实际步行楼层可能不一致；渝中核心区建议以轨道交通为主，长江索道、洪崖洞节假日排队较长，可错峰。", "season": null, "source": "重庆市人民政府网及公开出行提示", "verified_at": "2026-12-15"},
+    {"id": 220102, "destination_id": 2201, "category": "气候", "content": "重庆夏季高温高湿，注意防暑补水；吃辣后肠胃敏感者可选择微辣或鸳鸯锅。", "season": "夏季", "source": "公开气候与旅游提示", "verified_at": "2026-12-15"},
+
+    {"id": 270101, "destination_id": 2701, "category": "预约", "content": "兵马俑、陕西历史博物馆等实行实名预约，节假日票源紧张；兵马俑位于临潼，可与华清宫安排同一天并预留摆渡和返程时间。", "season": null, "source": "秦始皇帝陵博物院、陕西历史博物馆官方信息", "verified_at": "2026-12-15"},
+    {"id": 270102, "destination_id": 2701, "category": "消费", "content": "兵马俑、火车站周边警惕低价一日游、假景点和高价玉器特产；选择正规渠道购票与乘车。", "season": null, "source": "西安文旅市场公开提示", "verified_at": "2026-12-15"},
+
+    {"id": 110101, "destination_id": 1101, "category": "预约", "content": "灵隐飞来峰景区已免票但仍需实名分时预约，至少提前1天、最多提前7天，按预约时段入园；西湖游船、雷峰塔等另收费。", "season": null, "source": "杭州西湖风景名胜区管委会通告", "verified_at": "2026-12-15"},
+    {"id": 110102, "destination_id": 1101, "category": "交通", "content": "西湖景区节假日实行交通管理，建议地铁+步行/骑行；景区范围大，可按北线、南线或游船分段游览。", "season": "节假日", "source": "杭州公安交警及景区公开提示", "verified_at": "2026-12-15"},
+
+    {"id": 100101, "destination_id": 1001, "category": "预约", "content": "拙政园等苏州园林实行实名分时预约，可提前1-7天购票，旺季与节假日建议早场入园；预约后注意退改与爽约规则。", "season": null, "source": "苏州市园林部门及拙政园购票须知", "verified_at": "2026-12-15"},
+    {"id": 100102, "destination_id": 1001, "category": "交通", "content": "苏州古城道路狭窄、停车紧张，拙政园、苏州博物馆、平江路片区适合步行串联；高铁出行优先选择苏州站。", "season": null, "source": "苏州交通出行公开提示", "verified_at": "2026-12-15"}
+  ]
+}

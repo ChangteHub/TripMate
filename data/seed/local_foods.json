@@ -1,0 +1,15 @@
+{
+  "dataset": "local_foods",
+  "version": "1.0.0",
+  "description": "当地美食与特色体验示例。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 230101, "destination_id": 2301, "name": "成都火锅", "description": "以牛油红锅为代表，麻辣鲜香，常见涮品有毛肚、鸭肠、黄喉、嫩牛肉等，是成都最具代表性的聚餐饮食体验之一。", "tags": "麻辣,聚餐,川菜", "image_path": null, "source": "成都市文化广电旅游局公开美食资料", "verified_at": "2026-12-15"},
+    {"id": 230102, "destination_id": 2301, "name": "串串香", "description": "食材以竹签串起，在汤底中涮煮后蘸干碟或油碟食用，分为冷锅串串、热锅串串等形式，市井气息浓厚。", "tags": "麻辣,小吃,夜宵", "image_path": null, "source": "成都市文化广电旅游局公开美食资料", "verified_at": "2026-12-15"},
+    {"id": 230103, "destination_id": 2301, "name": "担担面", "description": "成都经典面食，通常以细面搭配肉臊、芽菜、红油和花椒粉，口味咸香微辣。", "tags": "面食,小吃,咸香微辣", "image_path": null, "source": "公开川菜食谱与地方美食资料", "verified_at": "2026-12-15"},
+    {"id": 230104, "destination_id": 2301, "name": "龙抄手", "description": "成都特色馄饨，皮薄馅嫩，可搭配清汤、红油等多种口味，是成都老字号小吃代表之一。", "tags": "小吃,馄饨,老字号", "image_path": null, "source": "公开地方美食资料", "verified_at": "2026-12-15"},
+    {"id": 230105, "destination_id": 2301, "name": "钟水饺", "description": "成都传统水饺，调味以红油、甜酱油等形成甜辣复合口味，与常见北方水饺风味不同。", "tags": "小吃,水饺,甜辣味", "image_path": null, "source": "公开地方美食资料", "verified_at": "2026-12-15"},
+    {"id": 230201, "destination_id": 2302, "name": "藏式牦牛肉料理", "description": "高原地区常见食材，有牦牛肉汤锅、烤牦牛肉等做法，热量较高，适合山区游览后补充体力。", "tags": "藏族风味,肉类,汤锅", "image_path": null, "source": "阿坝州公开文旅美食资料", "verified_at": "2026-12-15"},
+    {"id": 230202, "destination_id": 2302, "name": "酥油茶与青稞制品", "description": "藏族传统饮食，酥油茶由酥油、浓茶和盐等打制而成，另有青稞饼、糌粑等，可作为了解当地饮食文化的体验。", "tags": "藏族风味,茶饮,青稞", "image_path": null, "source": "阿坝州公开文旅美食资料", "verified_at": "2026-12-15"}
+  ]
+}

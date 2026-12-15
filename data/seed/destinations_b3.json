@@ -1,0 +1,74 @@
+{
+  "dataset": "destinations",
+  "version": "1.1.0",
+  "batch": "b3",
+  "description": "第三批：桂林、丽江、张家界、三亚、广州。信息核验日期 2026-12-15，易变票务以官方公告为准。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {
+      "id": 2001,
+      "province_id": 20,
+      "city_name": "桂林市",
+      "name": "桂林漓江与阳朔山水",
+      "description": "以漓江喀斯特峰林、遇龙河竹筏和阳朔田园西街为核心，是“桂林山水甲天下”的代表区域，适合3天左右的山水观光、摄影与休闲骑行。",
+      "travel_types": "自然,摄影,休闲,人文,亲子",
+      "best_seasons": "4-10月；雨季水量充沛但需关注汛情与排筏停航，秋季较舒适",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "桂林漓江景区官方票务平台及桂林市文化广电和旅游局公开资料",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2501,
+      "province_id": 25,
+      "city_name": "丽江市",
+      "name": "丽江古城与玉龙雪山",
+      "description": "世界文化遗产丽江古城与北半球低纬度雪山玉龙雪山组合，兼具纳西古城生活、高原冰川景观和周边古镇，适合3-4天的休闲与自然之旅。",
+      "travel_types": "自然,人文,摄影,休闲,历史",
+      "best_seasons": "春秋两季；冬春晴天看雪山概率较高，夏季多雨且紫外线强",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "玉龙雪山景区官方提示（新华网/云南发布转载）及丽江古城公开资料",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1801,
+      "province_id": 18,
+      "city_name": "张家界市",
+      "name": "张家界武陵源与天门山",
+      "description": "以武陵源石英砂岩峰林地貌和天门山喀斯特山体为核心，包含森林公园、索道电梯、溶洞与湖泊，是世界自然遗产和知名山岳摄影目的地，适合3天左右。",
+      "travel_types": "自然,摄影,休闲,亲子",
+      "best_seasons": "4-10月；秋季天高气爽，夏季注意暴雨、雷电与山路湿滑",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "张家界武陵源旅游官方网站、张家界市政府及景区公开公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2101,
+      "province_id": 21,
+      "city_name": "三亚市",
+      "name": "三亚热带滨海度假",
+      "description": "以亚龙湾、蜈支洲岛、三亚湾等海湾海岛为代表，集沙滩、海水、水上项目和热带植被于一体，适合3-5天的滨海度假与亲子休闲。",
+      "travel_types": "自然,休闲,亲子,摄影",
+      "best_seasons": "10月至次年4月较舒适；夏秋多阵雨或台风，关注海况与航班",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "三亚市旅游发展局公开资料及蜈支洲岛景区运营公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1901,
+      "province_id": 19,
+      "city_name": "广州市",
+      "name": "广州岭南都市与长隆",
+      "description": "以广州塔、珠江夜景、沙面和永庆坊展现岭南历史与现代都市，搭配长隆主题乐园群，适合2-4天的美食、亲子与城市休闲之旅。",
+      "travel_types": "人文,美食,亲子,休闲,摄影",
+      "best_seasons": "10-12月气候较舒适；夏季漫长炎热多雨，注意防暑防雨",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "广州塔、长隆旅游度假区官方票务信息及广州文旅公开资料",
+      "verified_at": "2026-12-15"
+    }
+  ]
+}

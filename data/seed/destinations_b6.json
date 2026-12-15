@@ -1,0 +1,74 @@
+{
+  "dataset": "destinations",
+  "version": "1.3.0",
+  "batch": "b6",
+  "description": "第六批：上海、哈尔滨、大连、黄山、敦煌。核验日期 2026-12-15。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {
+      "id": 901,
+      "province_id": 9,
+      "city_name": "上海市",
+      "name": "上海都市外滩迪士尼",
+      "description": "外滩万国建筑、豫园老城厢、上海博物馆与迪士尼乐园共同构成的国际都市目的地，都市观光、亲子游乐、看展和购物资源密集，适合2-4天。",
+      "travel_types": "人文,历史,休闲,亲子,美食,摄影",
+      "best_seasons": "3-5月、9-11月；夏季闷热，节假日迪士尼客流高",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "上海博物馆、上海迪士尼度假区及上海文旅公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 801,
+      "province_id": 8,
+      "city_name": "哈尔滨市",
+      "name": "哈尔滨冰雪之城",
+      "description": "以冰雪大世界、太阳岛雪博会、中央大街和圣索菲亚教堂为核心的冰雪旅游城市，俄式建筑、东北美食与冰灯雪雕集中，适合2-4天冬季游，夏季也可避暑。",
+      "travel_types": "自然,人文,休闲,美食,亲子,摄影",
+      "best_seasons": "12月下旬至次年2月冰雪季；6-8月为避暑季",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "哈尔滨市人民政府、黑龙江省文旅厅及冰雪大世界公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 601,
+      "province_id": 6,
+      "city_name": "大连市",
+      "name": "大连滨海浪漫之都",
+      "description": "辽东半岛南端的海滨城市，星海广场、滨海路、老虎滩海洋公园和金石滩构成海岸风光与亲子海洋主题，适合2-4天避暑度假。",
+      "travel_types": "自然,休闲,亲子,美食,摄影",
+      "best_seasons": "6-9月海滨与戏水；春秋风大但较清静",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "大连老虎滩海洋公园、金石滩及大连文旅公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1201,
+      "province_id": 12,
+      "city_name": "黄山市",
+      "name": "黄山奇松云海与徽派古村",
+      "description": "以黄山风景区为核心，串联宏村、西递等世界文化遗产徽派古村落和屯溪老街，奇松怪石云海与徽文化、徽菜结合，适合3天左右。",
+      "travel_types": "自然,历史,人文,摄影,美食",
+      "best_seasons": "春秋；冬季可看雪景雾凇但部分索道可能检修，雨季注意云海与封山信息",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "黄山风景区管理委员会、黄山旅游官方平台及公开运营公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2801,
+      "province_id": 28,
+      "city_name": "敦煌市",
+      "name": "敦煌丝路莫高窟沙泉",
+      "description": "古丝绸之路上的绿洲城市，莫高窟、鸣沙山月牙泉、雅丹地貌和敦煌古城构成石窟艺术与大漠风光，适合2-4天文化摄影之旅。",
+      "travel_types": "历史,人文,自然,摄影,美食",
+      "best_seasons": "5-10月；夏季炎热注意防晒，冬春（12月至次年3月）门票优惠、人少但昼夜温差大",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "敦煌研究院、敦煌市政府、鸣沙山月牙泉景区公告",
+      "verified_at": "2026-12-15"
+    }
+  ]
+}

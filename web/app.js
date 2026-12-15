@@ -1,0 +1,252 @@
+import { $,app,api,state,escape as h,icon,flight,photo,place,heart,cards,banner,tabs,options,empty,toast,dialog } from './ui.js'
+import { newTrip,myTrips,showPlan,preview } from './planner.js'
+
+const nav = [['home','首页'],['explore','探索目的地'],['trips','我的旅行'],['favorites','收藏夹']]
+const categories=['全部','自然风光','历史人文','城市漫游','亲子旅行','美食街区']
+const artIds=[2302,2301,230202,230101,230102,230103,230104,230105,230201]
+const covers={2302:'jiuzhai',2301:'chengdu',230102:'wuhou',230103:'jinli'}
+const scripts={2301:'Chengdu',2302:'Jiuzhaigou',230201:'Jiuzhaigou',230202:'Huanglong',
+    230101:'Giant Panda',230102:'Wuhou Shrine',230103:'Jinli',230104:'Du Fu Cottage',230105:'Kuanzhai Alley'}
+
+function prepare(data) {
+    Object.assign(state,data)
+    state.places=[...data.destinations,...data.attractions].map(p=>{
+        const dest = data.destinations.find(d=>d.id===p.destination_id) || p
+        const province = data.provinces.find(x=>x.id===dest.province_id)?.name || ''
+        const city = dest.city_name.replace(/市$|藏族羌族自治州$/,'')
+        const region=province.replace(/省$/,'')+' · '+city
+        const label=({2301:'成都',2302:'九寨沟',230201:'九寨沟景区',230202:'黄龙',230101:'成都大熊猫基地'})[p.id]||p.name
+        const tags = [p.travel_types,p.category,p.tags].join(',')
+        const kind=/亲子/.test(tags)&&p.destination_id?'亲子旅行':/自然/.test(tags)?'自然风光':
+            !p.destination_id?'城市漫游':/美食/.test(tags)?'美食街区':'历史人文'
+        const rank=artIds.indexOf(p.id)
+        const art=covers[p.id]||(rank>=0?p.id:covers[dest.id]||'train')
+        return {...p,dest,region,province,city,label,kind,art,rank:rank<0?100:rank,
+            search:[label,province,city,p.name,p.city_name,p.category,tags,kind,dest.name].join(' ').toLowerCase()}
+    }).sort((a,b)=>a.rank-b.rank)
+}
+
+function header(page) {
+    const active=({place:'explore',plan:'trips',draft:'trips'})[page]||page
+    $('header').innerHTML=`<a class="brand" href="#home">${icon('plane')}TripMate</a>
+        <nav>${nav.map(([path,label])=>`<a class="${active===path?'current':''}" href="#${path}">${label}</a>`).join('')}</nav>
+        <a class="create" href="#new">${icon('plus')}新建旅行</a>
+        <button id="menu" aria-label="切换导航">${icon('menu')}</button>`
+    $('#menu').onclick=()=>$('nav').classList.toggle('open')
+    $('header').onclick=e=>{
+        const link=e.target.closest('a')
+        if(!link)return
+        $('nav').classList.remove('open')
+        if(link.hash==='#home' && location.hash==='#home'){
+            $('.home .dot[data-index="0"]')?.click()
+            window.scrollTo(0,0)
+        }
+    }
+}
+
+function search(value='') {
+    return `<form class="search">${icon('pin')}<input aria-label="搜索目的地" type="search" name="q"
+        placeholder="搜索城市、景点或旅行灵感" value="${h(value)}"><button aria-label="搜索">${icon('search')}</button></form>`
+}
+function slider(images) {
+    let index=0
+    const hero=$('.banner')
+    const controls=document.createElement('div')
+    controls.className='slider'
+    controls.innerHTML=`<button data-next="-1" aria-label="上一张">${icon('left')}</button>
+        ${images.map((_,i)=>`<button class="dot ${i===0?'on':''}" data-index="${i}" aria-label="第${i+1}张"></button>`).join('')}
+        <button data-next="1" aria-label="下一张">${icon('right')}</button>`
+    hero.append(controls)
+    controls.onclick=e=>{
+        const button=e.target.closest('button')
+        if(!button) return
+        index=button.dataset.index!==undefined?+button.dataset.index:(index+Number(button.dataset.next)+images.length)%images.length
+        hero.style.setProperty('--pic',`url('${photo(images[index])}')`)
+        hero.dataset.slide=String(index)
+        controls.querySelectorAll('.dot').forEach((b,i)=>b.classList.toggle('on',i===index))
+    }
+}
+function home() {
+    const featured=[2302,2301,230102,230103].map(place).filter(Boolean)
+    for (const p of state.places) if(featured.length<4 && !featured.includes(p)) featured.push(p)
+    app.innerHTML=banner('train',`<div class="intro">
+        <em>Summer escape ${icon('sun')}</em><h1>下一站，山海之间</h1>${search()}
+        <div class="hot"><b>热门搜索</b>${['成都','九寨沟','黄龙','宽窄巷子'].map(t=>`<a href="#explore/${t}">${t}</a>`).join('')}</div>
+    </div>`,'home')+
+    `<section class="wrap inspiration">
+        <div class="between"><h2>旅行灵感 <em>Inspiration</em></h2><a class="link" href="#explore">探索全部 ${icon('northeast')}</a></div>
+        <div class="gallery">${cards(featured,'inspo')}</div>
+    </section>`
+    slider(['train','sail','lake'])
+    $('.search').onsubmit=e=>{
+        e.preventDefault()
+        location.hash='explore/'+encodeURIComponent(e.target.q.value.trim())
+    }
+    const tripsLink=$('nav [href="#trips"]')
+    const recent=document.createElement('div')
+    recent.className='trip-links'
+    tripsLink.replaceWith(recent)
+    recent.append(tripsLink)
+    api('trips').then(trips=>{
+        if(trips.length)recent.insertAdjacentHTML('beforeend',`<div id="recent"><b>最近旅行</b>
+            ${trips.slice(0,3).map(t=>`<a class="recent between" href="#plan/${t.id}">${h(t.title)} <span>${t.start_date} ${icon('arrow')}</span></a>`).join('')}</div>`)
+    }).catch(e=>toast(e.message))
+}
+function explore(keyword) {
+    let type=0
+    const pageSize=6
+    app.innerHTML=banner('lake',`<div><em>Explore ${flight}</em><h1>探索目的地</h1>${search(keyword)}</div>`,'explore')+
+      `<section class="wrap">
+        <div class="filters">${tabs(categories,type)}
+        <label class="select">${icon('pin')}<select id="province" aria-label="省份">${options([['','全国'],...state.provinces.map(p=>[p.id,p.name])])}</select></label>
+        <label class="select">${icon('sort')}<select id="sort" aria-label="排序"><option>推荐排序</option><option>名称排序</option></select></label>
+        <div id="pager"></div></div>
+        <div id="results"></div></section>`
+    function filter(page=0) {
+        const q=$('.search input').value.toLowerCase().trim()
+        const province=$('#province').value
+        const list=state.places.filter(p=>(!province||p.dest.province_id===+province)&&
+            (!type||p.kind===categories[type])&&p.search.includes(q))
+        if($('#sort').selectedIndex) list.sort((a,b)=>a.label.localeCompare(b.label,'zh'))
+        const pending=province&&!state.destinations.some(d=>d.province_id===+province)
+        const pageCount=Math.ceil(list.length/pageSize)
+        const pager=$('#pager')
+        pager.innerHTML=pageCount>1?`<button aria-label="上一页" ${page===0?'disabled':''}>${icon('left')}</button>
+          <span>${page+1} / ${pageCount}</span><button aria-label="下一页" ${page===pageCount-1?'disabled':''}>${icon('right')}</button>`:''
+        if(pageCount>1){
+            pager.firstElementChild.onclick=()=>filter(page-1)
+            pager.lastElementChild.onclick=()=>filter(page+1)
+        }
+        const shown=list.slice(page*pageSize,(page+1)*pageSize)
+        $('#results').innerHTML=list.length?`<div class="results">${cards(shown,'result')}</div>`:
+            empty(pending?'该省份的目的地资料待收录':'暂无匹配的旅行资料','#explore','重置条件')
+        if (!list.length) $('#results a').onclick=e=>{
+            e.preventDefault()
+            history.replaceState(null,'','#explore')
+            explore('')
+        }
+    }
+    $('.tabs').onclick=e=>{
+        if(!e.target.matches('button'))return
+        type=+e.target.dataset.tab
+        $('.tabs .active').classList.remove('active')
+        e.target.classList.add('active')
+        filter()
+    }
+    $('.search').oninput=()=>filter()
+    $('.search').onsubmit=e=>{e.preventDefault();filter()}
+    $('.filters').onchange=()=>filter()
+    filter()
+}
+function detail(p) {
+    if(!p) {app.innerHTML=empty('该地点暂未收录');return}
+    const dest=p.dest
+    const related=state.places.filter(a=>a.destination_id===dest.id)
+    const hero=({2302:'lake',230201:'lake',2301:'city'})[p.id]||p.art
+    const images=[...new Set([hero,...related.map(x=>x.art),p.art,place(dest.id)?.art].filter(Boolean))]
+    const tips=state.travel_tips.filter(t=>t.destination_id===dest.id)
+    const duration=p.recommended_duration || (p.recommended_days?p.recommended_days+' 天':'灵活安排')
+    const season=(p.best_seasons||'待补充').split(/[，；]/)[0].replace(/彩林(观赏期|季)$/,'')
+    const recommended=related.filter(a=>a.id!==p.id)
+    const activeTabs=['景点概览','游玩建议','交通指南','注意事项']
+    if(recommended.length)activeTabs.push('景点推荐')
+    const descriptions=[
+        [p.description],
+        [p.best_seasons,p.tips,p.reservation_info,p.opening_hours,p.ticket_info],
+        [p.transport_info,...tips.filter(t=>t.category==='交通').map(t=>t.content)],
+        [p.tips,p.reservation_info,...tips.filter(t=>t.category!=='交通').map(t=>t.content),'开放时间、票价和预约规则以景区最新公告为准。']
+    ]
+    function renderTab(index) {
+        if(index===4){
+            $('#information').innerHTML=`<div class="gallery">${cards(recommended)}</div>`
+            return
+        }
+        $('#information').innerHTML=`<h2>${index?activeTabs[index]:'走进'+h(p.label)} <em>${['Overview','Highlights','Getting there','Tips'][index]}</em></h2>
+          ${descriptions[index].filter(Boolean).map(t=>`<p>${h(t)}</p>`).join('')||'<p>暂无相关资料</p>'}
+          ${index===0?`<div class="thumbs">${images.slice(1,4).map((img,i)=>`<button data-photo="${i+1}"><img src="${photo(img)}" alt="切换风景示意图"></button>`).join('')}</div>`:
+          `<p class="muted">${h(p.source)}　${h(p.verified_at)}</p>`}`
+        $('#information').onclick=e=>{
+            const btn=e.target.closest('[data-photo]')
+            if(btn) $(`.dot[data-index="${btn.dataset.photo}"]`).click()
+        }
+    }
+    app.innerHTML=banner(images[0],`<div><a href="#explore">探索目的地</a>　/　${h(p.province)}　/　${h(p.city)}
+        <h1>${h(p.label)}</h1><em>${scripts[p.id]||'Discover'}</em>
+        <div>${icon('pin')} ${h(p.province)} · ${h(dest.city_name)}</div></div>`,'detail')+
+      `<section class="wrap">${tabs(activeTabs,0)}
+        <div class="columns"><div id="information"></div><aside class="panel tips">
+            <h2>旅行小贴士</h2><p>${icon('calendar')}建议游玩 <b>${h(duration)}</b></p>
+            <p>${icon('leaf')}推荐季节 <b>${h(season)}</b></p>
+            <p>${icon('mountain')}景点类型 <b>${h(p.kind)}</b></p>
+            <div class="actions"><a class="primary" href="#new/${p.id}">${icon('plus')} 加入旅行计划</a>${heart(p.id)}</div></aside>
+        </div></section>`
+    if(images.length>1)slider(images)
+    renderTab(0)
+    $('.tabs').onclick=e=>{
+        const btn=e.target.closest('[data-tab]')
+        if(!btn)return
+        $('.tabs .active').classList.remove('active')
+        btn.classList.add('active')
+        renderTab(+btn.dataset.tab)
+    }
+}
+let favFilter=0,oldest=false
+function favorites() {
+    const places=state.favorites.map(place).filter(p=>p&&(!favFilter||!!p.destination_id===(favFilter===2)))
+    if(oldest) places.reverse()
+    app.innerHTML=banner('camera','<div><em>My favorites ♡</em><h1>收藏夹</h1></div>','favorites')+
+        `<section class="wrap"><div class="between">${tabs(['全部收藏','目的地','景点'],favFilter)}
+        <button id="order">收藏时间 ${oldest?'↑':'↓'}</button></div>
+        ${places.length?`<div class="results favorites-grid count-${places.length}">${cards(places)}</div>`:empty('还没有收藏，去找一处心动的风景吧')}</section>`
+    $('#order').onclick=()=>{oldest=!oldest;favorites()}
+    $('.tabs').onclick=e=>{if(e.target.matches('button')){favFilter=+e.target.dataset.tab;favorites()}}
+}
+
+document.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-like]')
+    if(!btn)return
+    const id=+btn.dataset.like
+    const liked=state.favorites.includes(id)
+    state.favorites=liked?state.favorites.filter(x=>x!==id):[id,...state.favorites]
+    localStorage.setItem('favorites',JSON.stringify(state.favorites))
+    if(location.hash==='#favorites')favorites()
+    else btn.outerHTML=heart(id)
+    toast(liked?'已取消收藏':'已加入收藏夹')
+})
+
+async function route() {
+    $('#toast').classList.remove('show')
+    const [page='home',arg='']=location.hash.slice(1).split('/')
+    dialog.close()
+    app.onclick=null
+    header(page||'home')
+    window.scrollTo(0,0)
+    try {
+        switch(page) {
+            case 'explore': explore(decodeURIComponent(arg));break
+            case 'place': detail(place(arg));break
+            case 'favorites': favorites();break
+            case 'trips': await myTrips();break
+            case 'new': newTrip(place(arg));break
+            case 'edit': newTrip(null,preview());break
+            case 'draft': showPlan(preview());break
+            case 'plan': {
+                const hash=location.hash
+                const trip=await api('trips/'+encodeURIComponent(arg))
+                if(hash===location.hash)showPlan(trip)
+                break
+            }
+            default: home()
+        }
+    } catch(err){app.innerHTML=empty(h(err.message),'#home','返回首页')}
+}
+try {
+    prepare(await api('catalog'))
+    window.addEventListener('hashchange',route)
+    window.addEventListener('pageshow',e=>{
+        if(e.persisted)$('.home .dot[data-index="0"]')?.click()
+    })
+    await route()
+} catch(err) {
+    app.innerHTML=empty('暂时无法加载旅行资料，请确认服务已启动','/','重新加载')
+}

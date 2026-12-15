@@ -1,0 +1,27 @@
+{
+  "dataset": "local_foods",
+  "version": "1.2.0",
+  "batch": "b5",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 180201, "destination_id": 1802, "name": "长沙臭豆腐", "description": "外焦里嫩的黑色臭豆腐，浇辣椒、蒜汁和萝卜干，闻着臭、吃着香，是长沙街头代表小吃。", "tags": "小吃,麻辣", "image_path": null, "source": "长沙地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 180202, "destination_id": 1802, "name": "糖油粑粑", "description": "糯米团子在糖油中煎至金黄，外脆内软、甜而不腻，常见于太平老街和坡子街一带。", "tags": "甜食,小吃", "image_path": null, "source": "长沙地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 180203, "destination_id": 1802, "name": "口味虾", "description": "长沙夜宵代表，小龙虾以紫苏、辣椒和蒜蓉等烧制，口味浓郁，常配凉面或啤酒。", "tags": "夜宵,小龙虾,香辣", "image_path": null, "source": "长沙地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 170101, "destination_id": 1701, "name": "武汉热干面", "description": "碱水面拌芝麻酱、香油、萝卜丁和葱花，香浓干爽，是武汉“过早”代表。", "tags": "早餐,面食,芝麻酱", "image_path": null, "source": "武汉地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 170102, "destination_id": 1701, "name": "周黑鸭/精武鸭脖", "description": "武汉知名卤味，鸭脖、鸭翅等以麻辣回甜风味著称，可作伴手礼。", "tags": "卤味,麻辣,伴手礼", "image_path": null, "source": "武汉地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 170103, "destination_id": 1701, "name": "清蒸武昌鱼", "description": "选用武昌鱼清蒸，辅以葱姜，肉质细嫩，是湖北菜代表之一。", "tags": "河鲜,鄂菜", "image_path": null, "source": "武汉地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 160101, "destination_id": 1601, "name": "洛阳水席", "description": "以汤菜为主、道道带汤的传统宴席，代表菜有牡丹燕菜、连汤肉片等，上菜如流水，故名水席。", "tags": "宴席,汤菜,非遗风味", "image_path": null, "source": "洛阳地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 160102, "destination_id": 1601, "name": "洛阳牛肉汤", "description": "清晨常见的浓汤早餐，牛肉或牛杂配饼丝、烧饼，可加辣椒，是洛阳汤文化代表。", "tags": "早餐,汤食", "image_path": null, "source": "洛阳地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 160103, "destination_id": 1601, "name": "不翻汤", "description": "洛阳特色小吃，以薄绿豆饼、粉丝、韭菜和高汤冲泡，因饼不需翻面而得名。", "tags": "小吃,汤食", "image_path": null, "source": "洛阳地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 240101, "destination_id": 2401, "name": "凯里酸汤鱼", "description": "贵州代表菜，以番茄或米汤发酵的红/白酸汤煮江团、稻花鱼等，酸鲜开胃，常配木姜子和蘸水。", "tags": "酸汤,河鲜,黔菜", "image_path": null, "source": "贵州地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 240102, "destination_id": 2401, "name": "丝娃娃", "description": "薄面皮包裹萝卜丝、黄瓜、折耳根等多种素菜，浇酸辣汤汁，是贵阳特色小吃。", "tags": "小吃,素食,酸辣", "image_path": null, "source": "贵阳地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 240103, "destination_id": 2401, "name": "肠旺面", "description": "贵阳传统面食，鸡蛋面配肥肠、血旺和红油，汤色红亮、辣而不猛。", "tags": "面食,早餐,红油", "image_path": null, "source": "贵阳地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 250201, "destination_id": 2502, "name": "大理酸辣鱼", "description": "洱海周边常见做法，以酸木瓜或酸菜、辣椒煮鱼，鱼肉鲜嫩、酸辣开胃。", "tags": "河鲜,酸辣,白族风味", "image_path": null, "source": "大理地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 250202, "destination_id": 2502, "name": "乳扇", "description": "白族特色乳制品，呈扇形薄片，可烤、炸或抹玫瑰糖，奶香浓郁。", "tags": "乳制品,小吃,白族", "image_path": null, "source": "大理地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 250203, "destination_id": 2502, "name": "巍山耙肉饵丝", "description": "炖至软烂的猪肉配细饵丝和浓汤，是大理巍山一带常见早餐，口感软糯。", "tags": "早餐,饵丝", "image_path": null, "source": "大理地方饮食公开资料", "verified_at": "2026-12-15"}
+  ]
+}

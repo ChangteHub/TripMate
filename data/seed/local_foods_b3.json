@@ -1,0 +1,27 @@
+{
+  "dataset": "local_foods",
+  "version": "1.1.0",
+  "batch": "b3",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 200101, "destination_id": 2001, "name": "桂林米粉", "description": "以卤水、米粉和锅烧/牛肉等配料为核心，可干拌后加汤，是桂林最常见的早餐之一。", "tags": "米粉,小吃", "image_path": null, "source": "广西地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 200102, "destination_id": 2001, "name": "啤酒鱼", "description": "阳朔代表菜，以漓江鲜鱼加啤酒、番茄、青椒等焖煮，肉质鲜嫩、汤汁浓郁。", "tags": "河鲜,阳朔名菜", "image_path": null, "source": "桂林阳朔地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 200103, "destination_id": 2001, "name": "荔浦芋扣肉", "description": "广西经典宴席菜，荔浦芋头与五花肉相间蒸制，芋粉肉烂、咸香入味。", "tags": "桂菜,蒸菜", "image_path": null, "source": "广西地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 250101, "destination_id": 2501, "name": "腊排骨火锅", "description": "丽江常见风味，腌制腊排骨熬煮成锅底，可配当地蔬菜、菌菇和豆制品，咸香浓郁。", "tags": "火锅,纳西风味", "image_path": null, "source": "云南丽江地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 250102, "destination_id": 2501, "name": "鸡豆凉粉", "description": "以当地鸡豆制成的凉粉，可凉拌或煎食，是丽江古城常见小吃。", "tags": "小吃,纳西风味", "image_path": null, "source": "云南丽江地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 250103, "destination_id": 2501, "name": "纳西烤鱼", "description": "以香料腌制后烤制的当地鱼品，口味偏香辣，常搭配纳西蘸水。", "tags": "烤鱼,香辣", "image_path": null, "source": "云南丽江地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 180101, "destination_id": 1801, "name": "三下锅", "description": "张家界代表家常菜，将腊肉、肥肠、猪肚或土鸡等与干菜、辣椒同锅炖煮，口味浓重。", "tags": "湘菜,干锅,腊肉", "image_path": null, "source": "湖南张家界地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 180102, "destination_id": 1801, "name": "湘西腊肉", "description": "经腌制、烟熏制成，可炒笋干、蒜苗或蒸食，烟熏香气明显。", "tags": "腊肉,湘西风味", "image_path": null, "source": "湖南湘西地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 180103, "destination_id": 1801, "name": "岩耳炖鸡", "description": "以张家界山区岩耳与土鸡慢炖的汤菜，汤色清亮，是当地常见的滋补菜式。", "tags": "汤菜,山珍", "image_path": null, "source": "湖南张家界地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 210101, "destination_id": 2101, "name": "海鲜加工", "description": "在正规海鲜市场选购后到加工店按口味烹饪，常见清蒸、蒜蓉、椒盐等做法，消费前确认加工费与计价方式。", "tags": "海鲜,加工", "image_path": null, "source": "三亚旅游消费提示及公开饮食资料", "verified_at": "2026-12-15"},
+    {"id": 210102, "destination_id": 2101, "name": "清补凉", "description": "海南特色甜品，以椰奶或糖水搭配杂粮、水果、椰肉和冰沙，适合热带天气。", "tags": "甜品,消暑", "image_path": null, "source": "海南地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 210103, "destination_id": 2101, "name": "椰子鸡", "description": "以椰子水为锅底涮煮文昌鸡，口味清甜，常配沙姜、金桔和酱油蘸料。", "tags": "火锅,清甜,海南菜", "image_path": null, "source": "海南地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 190101, "destination_id": 1901, "name": "广式早茶", "description": "以虾饺、烧卖、叉烧包、肠粉、凤爪等点心配茶的饮食形式，是体验广州生活方式的代表。", "tags": "早茶,点心,粤菜", "image_path": null, "source": "广东广州地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 190102, "destination_id": 1901, "name": "肠粉", "description": "米浆蒸制的薄粉皮包裹虾仁、牛肉或叉烧，淋酱油食用，口感滑嫩，常见于早餐和夜宵。", "tags": "小吃,米制品", "image_path": null, "source": "广东广州地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 190103, "destination_id": 1901, "name": "煲仔饭", "description": "砂煲焖煮的米饭配腊味、排骨或滑鸡，锅底形成焦香锅巴，食用时拌匀酱油。", "tags": "主食,腊味", "image_path": null, "source": "广东广州地方饮食公开资料", "verified_at": "2026-12-15"}
+  ]
+}

@@ -1,0 +1,14 @@
+build/
+.env
+.env.*
+server-scripts/
+*.dpapi
+config.json
+data/*.db*
+*.log
+node_modules/
+__pycache__/
+*.pyc
+
+# 班级学号姓名名单，含他人个人信息，不进入公开仓库
+序号.pdf

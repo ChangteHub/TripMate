@@ -1,0 +1,74 @@
+{
+  "dataset": "destinations",
+  "version": "1.4.0",
+  "batch": "b7",
+  "description": "第七批：天津、秦皇岛、大同、长春、拉萨。核验日期 2026-12-15。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {
+      "id": 201,
+      "province_id": 2,
+      "city_name": "天津市",
+      "name": "天津津门洋楼海河",
+      "description": "海河穿城而过，五大道小洋楼、意式风情区、天津之眼和古文化街串联起近代建筑、相声茶馆与早点文化，适合1-3天的城市休闲和周末游。",
+      "travel_types": "人文,历史,休闲,美食,摄影",
+      "best_seasons": "4-5月、9-10月；夏季闷热，冬季海河风大",
+      "recommended_days": 2,
+      "cover_image": null,
+      "source": "天津之眼摩天轮景区公告及天津文旅公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 301,
+      "province_id": 3,
+      "city_name": "秦皇岛市",
+      "name": "秦皇岛山海关与北戴河",
+      "description": "明长城东端的山海关、入海石城老龙头与北戴河海滨、鸽子窝湿地共同构成“长城+大海”的度假组合，适合2-4天避暑、看海与历史游。",
+      "travel_types": "历史,自然,休闲,亲子,摄影",
+      "best_seasons": "6-9月海滨；春秋适合长城与观鸟，冬季较冷清",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "秦皇岛市发改委景区门票价格文件、山海关景区公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 401,
+      "province_id": 4,
+      "city_name": "大同市",
+      "name": "大同云冈石窟与北岳古建",
+      "description": "北魏古都，云冈石窟、华严寺、大同古城墙与周边悬空寺、恒山构成世界级石窟和古建群，刀削面等面食文化突出，适合2-4天历史文化游。",
+      "travel_types": "历史,人文,摄影,美食",
+      "best_seasons": "4-10月；夏季凉爽，冬季寒冷但游客少",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "云冈石窟研究院、恒山风景名胜区管理中心公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 701,
+      "province_id": 7,
+      "city_name": "长春市",
+      "name": "长春伪满遗迹与净月林海",
+      "description": "伪满皇宫博物院、长影旧址和净月潭森林构成近代历史、电影文化与城市生态组合，冬季可衔接冰雪旅游，适合2-3天。",
+      "travel_types": "历史,人文,自然,亲子,休闲",
+      "best_seasons": "5-10月；冬季冰雪活动丰富但寒冷",
+      "recommended_days": 2,
+      "cover_image": null,
+      "source": "伪满皇宫博物院、净月潭景区及长春文旅公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2601,
+      "province_id": 26,
+      "city_name": "拉萨市",
+      "name": "拉萨圣城布达拉宫",
+      "description": "海拔约3650米的“日光城”，布达拉宫、大昭寺、八廓街和罗布林卡承载藏地宗教与历史文化，阳光充足、节奏缓慢，适合3-5天适应高原与人文游览。",
+      "travel_types": "历史,人文,摄影,休闲",
+      "best_seasons": "5-10月；冬春（约10月中至次年3月中）有“冬游西藏”景区免票政策且日照充足，但昼夜温差大",
+      "recommended_days": 4,
+      "cover_image": null,
+      "source": "西藏自治区文旅厅、拉萨市政府及布达拉宫官方公告",
+      "verified_at": "2026-12-15"
+    }
+  ]
+}

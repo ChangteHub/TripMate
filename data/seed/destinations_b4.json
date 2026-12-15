@@ -1,0 +1,74 @@
+{
+  "dataset": "destinations",
+  "version": "1.2.0",
+  "batch": "b4",
+  "description": "第四批：成都周边（都江堰青城山、峨眉乐山）、南京、厦门、青岛。核验日期 2026-12-15。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {
+      "id": 2303,
+      "province_id": 23,
+      "city_name": "都江堰市",
+      "name": "都江堰·青城山",
+      "description": "世界文化遗产都江堰水利工程与道教名山青城山组成的山水人文片区，可看千年治水智慧、清幽山林与古城夜景，适合1-2天的成都周边游。",
+      "travel_types": "历史,自然,人文,休闲,亲子",
+      "best_seasons": "3-5月、9-11月；夏季青城山较凉爽但需注意降雨",
+      "recommended_days": 2,
+      "cover_image": null,
+      "source": "青城山-都江堰景区官方公众号及都江堰旅游公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 2304,
+      "province_id": 23,
+      "city_name": "乐山市",
+      "name": "峨眉山·乐山大佛",
+      "description": "世界文化与自然双遗产峨眉山和乐山大佛，串联金顶云海、佛教石刻与乐山美食，是成都以南经典的2日游线路。",
+      "travel_types": "自然,历史,人文,美食,摄影",
+      "best_seasons": "春秋；峨眉山冬季可看雪景但索道与山道可能受天气影响，夏季注意防雨",
+      "recommended_days": 2,
+      "cover_image": null,
+      "source": "峨眉山景区、乐山大佛景区官方票务及运营公告",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1002,
+      "province_id": 10,
+      "city_name": "南京市",
+      "name": "南京金陵历史城区",
+      "description": "六朝古都、民国风貌与秦淮河风光交汇，中山陵、明孝陵、南京博物院、总统府和夫子庙集中展现南京历史，适合2-3天人文旅行。",
+      "travel_types": "历史,人文,摄影,美食,亲子",
+      "best_seasons": "3-4月春花、9-11月秋景；夏季炎热",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "南京博物院、中山陵园管理局及南京文旅公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1301,
+      "province_id": 13,
+      "city_name": "厦门市",
+      "name": "厦门鼓浪屿与环岛海滨",
+      "description": "以世界文化遗产鼓浪屿、南普陀、厦门大学和环岛路海岸为代表，兼具闽南建筑、海岛风情与慢生活，适合3天左右的滨海休闲与亲子游。",
+      "travel_types": "自然,人文,休闲,摄影,美食",
+      "best_seasons": "10月至次年4月；夏秋注意台风与阵雨",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "厦门轮渡有限公司、鼓浪屿管委会及厦门文旅公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 1501,
+      "province_id": 15,
+      "city_name": "青岛市",
+      "name": "青岛红瓦绿树海滨",
+      "description": "以栈桥、八大关近代建筑、崂山山海和五四广场夜景为代表，啤酒、海鲜与海滨步道构成城市特色，适合2-4天的避暑度假。",
+      "travel_types": "自然,人文,休闲,美食,摄影",
+      "best_seasons": "6-9月适合海滨；8月啤酒节前后客流较高，春秋较清静",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "青岛市文化和旅游局、崂山风景区官方公告",
+      "verified_at": "2026-12-15"
+    }
+  ]
+}

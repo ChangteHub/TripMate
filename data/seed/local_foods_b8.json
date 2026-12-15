@@ -1,0 +1,27 @@
+{
+  "dataset": "local_foods",
+  "version": "1.5.0",
+  "batch": "b8",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 50101, "destination_id": 501, "name": "手把肉", "description": "呼伦贝尔草原传统吃法，带骨羊肉清水煮制，蘸韭菜花或盐食用，突出羊肉本味，常配奶茶。", "tags": "羊肉,蒙古族风味", "image_path": null, "source": "呼伦贝尔地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 50102, "destination_id": 501, "name": "蒙古锅茶", "description": "咸香奶茶中加入奶皮子、奶豆腐、炒米、牛肉干等，边煮边喝，是草原待客和早餐常见饮食。", "tags": "奶茶,奶食", "image_path": null, "source": "呼伦贝尔蒙古族饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 50103, "destination_id": 501, "name": "烤羊腿", "description": "腌制后的羊腿经炭火或烤箱烤制，外皮焦香、肉质鲜嫩，适合多人分享，建议选择明码标价的正规餐馆。", "tags": "烧烤,羊肉,聚餐", "image_path": null, "source": "呼伦贝尔地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 140101, "destination_id": 1401, "name": "庐山石鸡", "description": "庐山山涧蛙类（当地称石鸡）与辣椒、笋片等烧制，肉质细嫩，是“庐山三石”地方菜之一；食用请选择合法养殖来源。", "tags": "赣菜,山珍", "image_path": null, "source": "九江庐山地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 140102, "destination_id": 1401, "name": "石鱼爆蛋", "description": "用庐山溪涧小型石鱼与鸡蛋同炒，鲜香下饭，是庐山常见地方家常菜。", "tags": "河鲜,家常菜", "image_path": null, "source": "九江庐山地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 140103, "destination_id": 1401, "name": "九江茶饼", "description": "九江传统糕点，以茶油、芝麻、桂花等制成，酥松香脆，常配庐山云雾茶，适合作为伴手礼。", "tags": "糕点,伴手礼", "image_path": null, "source": "九江地方特产公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 290101, "destination_id": 2901, "name": "手抓羊肉", "description": "青海高原羊肉清水煮熟，蘸椒盐、蒜片食用，肉质不膻，是西北代表菜之一。", "tags": "羊肉,清真风味", "image_path": null, "source": "西宁地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 290102, "destination_id": 2901, "name": "尕面片", "description": "青海常见面食，手工揪成的小面片配羊肉、番茄、青菜烩炒或汤煮，筋道暖胃。", "tags": "面食,汤食", "image_path": null, "source": "西宁地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 290103, "destination_id": 2901, "name": "青海老酸奶", "description": "高原牦牛奶发酵的凝固型酸奶，表面带奶皮，口感醇厚，加糖或蜂蜜食用。", "tags": "乳制品,小吃", "image_path": null, "source": "青海地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 300101, "destination_id": 3001, "name": "银川羊杂碎", "description": "羊头肉、羊肚、羊肠等配粉条和辣汤，撒香菜、面肺，是银川经典早餐，常配烧饼。", "tags": "早餐,汤食,羊肉", "image_path": null, "source": "银川地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 300102, "destination_id": 3001, "name": "羊肉搓面", "description": "手工搓制的圆面条配羊肉丁、萝卜和浓香臊子，筋道入味，是宁夏代表面食之一。", "tags": "面食,羊肉", "image_path": null, "source": "银川地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 300103, "destination_id": 3001, "name": "贺兰山东麓葡萄酒", "description": "宁夏贺兰山东麓是国内知名葡萄酒产区，酒庄众多，可预约品鉴；购买时认准正规酒庄与年份标识。", "tags": "饮品,葡萄酒,特产", "image_path": null, "source": "宁夏贺兰山东麓葡萄酒产区公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 310101, "destination_id": 3101, "name": "大盘鸡", "description": "新疆代表菜，鸡块与土豆、青椒、皮带面同烧，分量大、汤汁浓郁，适合多人分食。", "tags": "新疆菜,聚餐", "image_path": null, "source": "乌鲁木齐地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 310102, "destination_id": 3101, "name": "烤羊肉串", "description": "羊肉块串在红柳枝或铁签上炭烤，撒孜然、辣椒和盐，是新疆夜市代表小吃。", "tags": "烧烤,小吃", "image_path": null, "source": "乌鲁木齐地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 310103, "destination_id": 3101, "name": "手抓饭", "description": "大米、胡萝卜、洋葱和羊肉焖制的抓饭，油香浓郁，常配酸奶或凉拌菜解腻。", "tags": "主食,羊肉", "image_path": null, "source": "乌鲁木齐维吾尔族饮食公开资料", "verified_at": "2026-12-15"}
+  ]
+}

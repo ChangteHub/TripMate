@@ -1,0 +1,48 @@
+{
+  "dataset": "destinations",
+  "version": "1.6.0",
+  "batch": "b9",
+  "description": "第九批（收尾）：台北、香港、澳门。核验日期 2026-12-15。",
+  "verified_at": "2026-12-15",
+  "records": [
+    {
+      "id": 3201,
+      "province_id": 32,
+      "city_name": "台北市",
+      "name": "台北故宫与盆地慢游",
+      "description": "台北盆地内的故宫文物、近代纪念建筑、夜市小吃与近郊温泉、山城共同构成的休闲都会目的地，捷运便利，适合3-5天城市文化与美食游。",
+      "travel_types": "历史,人文,美食,休闲,摄影",
+      "best_seasons": "10-12月气候较凉爽；夏季炎热且可能有台风",
+      "recommended_days": 3,
+      "cover_image": null,
+      "source": "台北故宫博物院、台北101及台北文旅公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 3301,
+      "province_id": 33,
+      "city_name": "香港",
+      "name": "香港维港与主题乐园",
+      "description": "维多利亚港天际线、太平山顶、尖沙咀海滨与迪士尼、海洋公园等主题乐园，叠加茶餐厅、购物和离岛山野，是高密度的国际都市旅游目的地，适合3-5天。",
+      "travel_types": "人文,美食,休闲,亲子,摄影,购物",
+      "best_seasons": "10月至次年3月较凉爽；夏季湿热并可能有台风和暴雨",
+      "recommended_days": 4,
+      "cover_image": null,
+      "source": "香港迪士尼乐园、香港海洋公园及香港旅游发展局公开信息",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": 3401,
+      "province_id": 34,
+      "city_name": "澳门",
+      "name": "澳门历史城区与世遗漫步",
+      "description": "中西文化交融的历史城区，大三巴、议事亭前地、妈阁庙与路氹度假村、葡式美食并存，城区紧凑适合步行，适合2-3天的文化、美食与休闲度假。",
+      "travel_types": "历史,人文,美食,休闲,摄影",
+      "best_seasons": "10月至次年3月；夏季炎热多雨",
+      "recommended_days": 2,
+      "cover_image": null,
+      "source": "澳门特别行政区政府文化局、旅游局公开信息",
+      "verified_at": "2026-12-15"
+    }
+  ]
+}

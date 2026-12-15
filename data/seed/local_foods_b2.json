@@ -1,0 +1,27 @@
+{
+  "dataset": "local_foods",
+  "version": "1.1.0",
+  "batch": "b2",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 10101, "destination_id": 101, "name": "北京烤鸭", "description": "以果木挂炉烤制、皮脆肉嫩为特色，通常配薄饼、甜面酱、葱丝和黄瓜条食用，是北京代表性正餐。", "tags": "京菜,聚餐,招牌", "image_path": null, "source": "北京地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 10102, "destination_id": 101, "name": "炸酱面", "description": "北京家常面食，以黄酱、肉丁炸制肉酱，搭配面码拌食，口味咸香。", "tags": "面食,小吃", "image_path": null, "source": "北京地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 10103, "destination_id": 101, "name": "铜锅涮羊肉", "description": "传统炭火铜锅清汤涮羊肉，配麻酱蘸料，适合秋冬聚餐。", "tags": "羊肉,火锅,秋冬", "image_path": null, "source": "北京地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 220101, "destination_id": 2201, "name": "重庆火锅", "description": "以牛油红汤为代表，麻辣厚重，常见毛肚、鸭肠、黄喉等涮品，是重庆最具代表性的聚餐饮食。", "tags": "麻辣,火锅,聚餐", "image_path": null, "source": "重庆地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 220102, "destination_id": 2201, "name": "重庆小面", "description": "麻辣鲜香的素面，调料丰富，可加豌杂、牛肉等浇头，是当地常见早餐。", "tags": "面食,麻辣,小吃", "image_path": null, "source": "重庆地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 220103, "destination_id": 2201, "name": "酸辣粉", "description": "以红薯粉为主料，口味酸辣开胃，常见于解放碑、磁器口等街区小吃店。", "tags": "小吃,酸辣", "image_path": null, "source": "重庆地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 270101, "destination_id": 2701, "name": "肉夹馍", "description": "腊汁肉夹入烤至酥脆的白吉馍中，肉香浓郁，是西安代表性街头小吃。", "tags": "小吃,面食,猪肉", "image_path": null, "source": "陕西地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 270102, "destination_id": 2701, "name": "羊肉泡馍", "description": "将掰碎的馍与羊肉汤同煮，配糖蒜、辣酱食用，汤浓味厚，是西安经典清真风味。", "tags": "羊肉,汤食,清真", "image_path": null, "source": "陕西地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 270103, "destination_id": 2701, "name": "凉皮与冰峰套餐", "description": "凉皮配肉夹馍和橘子味汽水是常见的“三秦套餐”组合，凉皮有麻酱、酸辣等口味。", "tags": "小吃,消暑", "image_path": null, "source": "陕西地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 110101, "destination_id": 1101, "name": "西湖醋鱼", "description": "杭州传统名菜，通常以草鱼烹制，浇糖醋芡汁，口味酸甜，是杭帮菜代表之一。", "tags": "杭帮菜,酸甜,鱼类", "image_path": null, "source": "浙江地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 110102, "destination_id": 1101, "name": "龙井虾仁", "description": "以龙井茶与鲜虾仁同炒，虾仁鲜嫩、带淡淡茶香，体现杭帮菜清淡精致的特点。", "tags": "杭帮菜,茶香,河鲜", "image_path": null, "source": "浙江地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 110103, "destination_id": 1101, "name": "片儿川", "description": "杭州特色汤面，以倒笃菜、笋片、肉片为浇头，鲜味突出。", "tags": "面食,汤面", "image_path": null, "source": "浙江地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 100101, "destination_id": 1001, "name": "松鼠桂鱼", "description": "苏帮菜代表，鱼炸成松鼠造型后浇糖醋汁，外脆内嫩、酸甜适口。", "tags": "苏帮菜,酸甜,鱼类", "image_path": null, "source": "江苏地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 100102, "destination_id": 1001, "name": "苏式汤面", "description": "讲究汤底与浇头，常见焖肉面、奥灶面、三虾面（季节性）等，面条细软。", "tags": "面食,汤面,时令", "image_path": null, "source": "江苏地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 100103, "destination_id": 1001, "name": "生煎馒头", "description": "苏州、上海一带常见小吃，底部煎至金黄酥脆，内馅带汤汁，食用时注意烫口。", "tags": "小吃,煎包", "image_path": null, "source": "江苏地方饮食公开资料", "verified_at": "2026-12-15"}
+  ]
+}

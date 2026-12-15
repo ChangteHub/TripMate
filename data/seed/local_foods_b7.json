@@ -1,0 +1,27 @@
+{
+  "dataset": "local_foods",
+  "version": "1.4.0",
+  "batch": "b7",
+  "verified_at": "2026-12-15",
+  "records": [
+    {"id": 20101, "destination_id": 201, "name": "煎饼果子", "description": "天津街头代表早点，绿豆面糊摊饼裹油条或果篦儿，加面酱、腐乳和葱花，现摊现吃。", "tags": "早餐,小吃", "image_path": null, "source": "天津地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 20102, "destination_id": 201, "name": "锅巴菜（嘎巴菜）", "description": "绿豆面煎饼切条浇卤汁，加腐乳、辣油和香菜，是天津特色早餐，常配烧饼。", "tags": "早餐,卤味", "image_path": null, "source": "天津地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 20103, "destination_id": 201, "name": "耳朵眼炸糕", "description": "天津“三绝”之一，糯米皮包豆沙馅炸至外酥内糯，趁热食用香甜。", "tags": "小吃,甜食", "image_path": null, "source": "天津地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 30101, "destination_id": 301, "name": "山海关浑锅", "description": "山海关特色火锅，酸菜、海带、丸子、焖子、五花肉和海鲜等分层码放，用骨汤慢炖，适合多人分享。", "tags": "火锅,炖菜", "image_path": null, "source": "秦皇岛山海关地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 30102, "destination_id": 301, "name": "四条包子", "description": "山海关老字号常见猪肉大葱包子，皮薄馅足，是当地便捷小吃代表。", "tags": "小吃,主食", "image_path": null, "source": "秦皇岛地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 30103, "destination_id": 301, "name": "渤海海鲜", "description": "北戴河、秦皇岛沿海盛产皮皮虾、螃蟹、蛤蜊和鲅鱼等，可清蒸、辣炒或做鲅鱼饺子，消费前确认时价与加工费。", "tags": "海鲜", "image_path": null, "source": "秦皇岛滨海饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 40101, "destination_id": 401, "name": "大同刀削面", "description": "山西面食代表，面团用刀削成中厚边薄的面条，浇猪肉臊子或番茄鸡蛋卤，配豆腐干、丸子。", "tags": "面食,小吃", "image_path": null, "source": "大同地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 40102, "destination_id": 401, "name": "大同羊杂", "description": "羊头肉、羊肚、羊血等加粉条和辣汤煮成，料足味浓，是大同常见早餐。", "tags": "汤食,羊肉", "image_path": null, "source": "大同地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 40103, "destination_id": 401, "name": "浑源凉粉", "description": "恒山脚下浑源县的特色凉粉，土豆淀粉制成，配莲花豆、辣椒油和醋，滑爽开胃。", "tags": "小吃,凉拌", "image_path": null, "source": "大同浑源地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 70101, "destination_id": 701, "name": "长春酱骨头", "description": "东北特色炖菜，猪脊骨或棒骨经酱制慢炖，肉质酥烂、酱香浓郁，可吸骨髓。", "tags": "东北菜,酱卤", "image_path": null, "source": "长春地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 70102, "destination_id": 701, "name": "酸菜白肉锅", "description": "东北酸菜配五花肉、血肠和粉条炖煮，酸香解腻，是冬季常见暖身菜。", "tags": "炖菜,酸菜", "image_path": null, "source": "长春地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 70103, "destination_id": 701, "name": "朝鲜族冷面", "description": "荞麦面配酸甜冰汤、牛肉、鸡蛋和梨片，清爽筋道，长春及延边风味餐馆常见。", "tags": "面食,酸甜,朝鲜族风味", "image_path": null, "source": "长春地方饮食公开资料", "verified_at": "2026-12-15"},
+
+    {"id": 260101, "destination_id": 2601, "name": "藏面与甜茶", "description": "拉萨甜茶馆常见组合，小麦或青稞面配牦牛肉酱，甜茶由红茶、牛奶和糖熬成，是体验本地日常的平价选择。", "tags": "面食,饮品,藏餐", "image_path": null, "source": "拉萨地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 260102, "destination_id": 2601, "name": "牦牛肉火锅", "description": "高原牦牛肉配菌菇、萝卜和高原蔬菜炖煮，汤鲜肉紧，适合补充体力，人均价格通常高于内地。", "tags": "火锅,牦牛肉", "image_path": null, "source": "拉萨地方饮食公开资料", "verified_at": "2026-12-15"},
+    {"id": 260103, "destination_id": 2601, "name": "糌粑与酥油茶", "description": "青稞炒面配酥油茶捏成团食用，酥油茶咸香浓郁，是藏族传统主食与能量补充，初尝可少量适应。", "tags": "传统主食,藏餐", "image_path": null, "source": "拉萨藏族饮食公开资料", "verified_at": "2026-12-15"}
+  ]
+}
