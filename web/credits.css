@@ -1,0 +1,18 @@
+*{box-sizing:border-box}
+body{max-width:1180px;margin:auto;padding:clamp(20px,5vw,64px) 4%;background:#fcf9f3;color:#152d33;font:15px/1.7 "Microsoft YaHei",sans-serif}
+header{max-width:780px;margin-bottom:32px}
+h1{font:700 clamp(32px,4vw,48px) "Songti SC",SimSun,serif;margin:.6em 0}
+h2,p{margin:0}
+p{color:#53646a;margin-top:.35em}
+a{color:#00696e;text-underline-offset:3px}
+header>a,h2 a{font-weight:bold;text-decoration:none}
+a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:14px}
+article{display:flex;align-items:center;gap:4%;padding:12px;background:white;border-radius:15px;border:1px solid #e6e8df;scroll-margin-top:16vh;overflow-wrap:anywhere}
+article:target{outline:2px solid #00696e;background:#eef8f6}
+article>a{flex:0 0 32%}
+img{display:block;width:100%;aspect-ratio:1.32;height:auto;object-fit:cover;border-radius:9px;background:#dfede9}
+h2{font-size:16px}
+h2 a{color:inherit}
+article p,.source{font-size:13px}
+.source{display:block;color:#47686e;line-height:1.5}

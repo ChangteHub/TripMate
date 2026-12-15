@@ -1,0 +1,21 @@
+#printout{display:none}
+#print{color:white;background:#133a4a78;border:1px solid #fff9;border-radius:50px;padding:.53em 1em}
+#print:hover{background:#004f53}
+@media(max-width:480px){
+  .plan .actions{gap:.5em}
+  #print,.plan .actions button{padding:.56em .8em}
+}
+@media print{
+  @page{size:A4;margin:16mm 17mm}
+  body:has(#printout),:root:has(#printout){background:white;overflow:visible}
+  body:has(#printout)>:not(main),main:has(#printout)>:not(#printout){display:none!important}
+  #printout{display:block;font:10.5pt/1.55 "Microsoft YaHei","PingFang SC",sans-serif;overflow-wrap:anywhere;color:#17232b}
+  #printout h1{font-size:21pt;margin:3mm 0}
+  #printout h2{font-size:15pt;border-bottom:1pt solid #09777a;color:#005e61;margin:5mm 0 2mm;padding-bottom:1.5mm}
+  #printout h3{font-size:12pt;margin:3mm 0 1.6mm}
+  #printout p{margin:1mm 0;line-height:1.55}
+  #printout table{width:100%;border-collapse:collapse;break-inside:avoid}
+  #printout :is(th,td){text-align:left;padding:1.1mm 2mm;border-bottom:.5pt solid #cdd7d7}
+  #printout :is(h1,h2,h3){break-after:avoid}
+  #printout :is(.stop,tr,p){break-inside:avoid}
+}

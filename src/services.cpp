@@ -24,7 +24,8 @@ static Json fetch(const string& url, const Json& request = nullptr) {
     string buffer, body;
     curl_easy_setopt(handle,CURLOPT_URL,url.c_str());
     curl_easy_setopt(handle,CURLOPT_CONNECTTIMEOUT,5L);
-    curl_easy_setopt(handle,CURLOPT_TIMEOUT,request.is_null() ? 8L : 75L);
+    curl_easy_setopt(handle,CURLOPT_TIMEOUT,request.is_null() ? 8L :
+        std::clamp(std::stol(env("AI_TIMEOUT_SECONDS","75")),1L,90L));
     curl_easy_setopt(handle,CURLOPT_NOSIGNAL,1L);
     curl_easy_setopt(handle,CURLOPT_WRITEFUNCTION,receive);
     curl_easy_setopt(handle,CURLOPT_WRITEDATA,&buffer);
@@ -40,6 +41,7 @@ static Json fetch(const string& url, const Json& request = nullptr) {
     curl_slist_free_all(list);
     long status = 0;
     curl_easy_getinfo(handle,CURLINFO_RESPONSE_CODE,&status);
+    if (!request.is_null() && result==CURLE_OPERATION_TIMEDOUT) throw Problem("AI 请求超时，请重试或切换到本地规划",504);
     if (!request.is_null() && status==429) throw Problem("AI 请求较多，请稍后再试",429);
     if (result != CURLE_OK || status != 200) throw Problem("外部服务连接失败或限额已用完",502);
     return Json::parse(buffer);

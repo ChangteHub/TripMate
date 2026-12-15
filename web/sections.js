@@ -99,7 +99,7 @@ function schedule(t,day) {
         const p=place(item.attraction_id)
         return `<article class="activity"><time>${h(item.start_time)}<small>${h(item.end_time)}</small></time>
           <div class="activity-card">
-            <img src="${photo(p?.art||'sail')}" alt="">
+            <img src="${photo(p?.art||'sail',true)}" alt="">
             <div><h3>${h(item.name)}</h3>
             <p>${h(p?.recommended_duration?'建议游玩 '+p.recommended_duration:item.description)}</p></div>
             ${editPair(t.itinerary_items.indexOf(item),'活动')}

@@ -11,6 +11,7 @@ ExecStart=/opt/tripmate/build/tripmate
 Restart=on-failure
 RestartSec=5
 StateDirectory=tripmate
+StateDirectoryMode=0700
 UMask=0077
 NoNewPrivileges=yes
 PrivateTmp=yes

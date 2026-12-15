@@ -32,12 +32,16 @@ cmake --build build --parallel 2
 | TRIP_HOST、PORT | 监听地址与端口，默认 127.0.0.1 和 8080 |
 | TRIP_DB | SQLite 文件，默认 data/tripmate.db。自定义路径时导入命令也需传入 --db 和同一路径 |
 | AI_URL、AI_MODEL、AI_KEY | 支持 JSON 输出的 Chat Completions 完整端点、模型名和服务端密钥。三项齐全时页面可切换 AI 与本地规划 |
+| AI_DAILY_LIMIT | 全站每天的模型请求上限，默认 200。按北京时间计数，已发送的失败请求也占用次数 |
+| AI_TIMEOUT_SECONDS | 单次模型请求超时，默认 75 秒，可设为 1 至 90 秒 |
 | WEATHER | 设为 off 可禁用在线预报，保留季节参考 |
 | GEO_URL、WEATHER_URL | 可替换的 Open-Meteo 兼容地名与天气接口 |
 
 ## 页面与数据
 
-- 首页、探索和详情从 GET /api/catalog 读取资料。新增目的地会自动进入列表。现有两组目的地和七处景点配有 AI 生成的 WebP 示意图，新资料默认使用通用封面。
+- 首页、探索和详情从 GET /api/catalog 读取资料。现有 34 个省级行政区、40 组目的地、160 个景点、121 条美食、83 条提示。200 个地点均有独立封面，其中 190 张为实景照片、10 张为 AI 示意图。7 项预约或营业信息仍需核实。
+- [图片署名](web/credits.html)按地点列出来源、作者和许可。新增照片时，在 `web/assets/places/` 和子目录 `small/` 分别放入以地点编号命名的 WebP 大图和 640 像素宽的缩略图，同步更新 `web/photos.js` 与署名页。照片沿用各自许可。
+- POST /api/assistant 接收旅行需求、活动、当前天数、消息和最近三轮对话。回答问题或生成单日替换建议。点「应用」只更新浏览器草稿，点「保存方案」才持久化。导出 PDF 通过浏览器打印当前草稿。
 - 收藏保存在当前浏览器的 localStorage。每个标签页有一份 sessionStorage 草稿。点击保存方案后，旅行和明细写入 SQLite。
 - 首次启动自动创建 web_owners，使用匿名 Cookie 归属旅行并记录修订号。使用同一站点和浏览器可以重开旅行。清除 Cookie 或更换浏览器后会得到新的访问身份。
 - POST /api/plan 返回待确认的安排。AI 输出字段为 advice、itinerary_items、packing_items、budget_estimates，具体约定见 src/services.cpp。C++ 在写入前校验景点、日期、冲突、数量及金额。AI 请求失败时可以切回本地规划。启用 AI 后，服务会把旅行需求、选中目的地的景点资料和天气上下文发给配置的模型。
@@ -46,6 +50,15 @@ cmake --build build --parallel 2
 
 网页使用 Allura 和 Noto Serif SC 标题字体子集，授权见 web/assets。HTTP 和 JSON 头文件沿用原 C++ 项目的 cpp-httplib 和 nlohmann/json。
 
-## 本机验收
+## 部署和演示
 
-在独立的数据库副本上用 Chrome 检查桌面和手机布局。完成了按景点名搜索、收藏、带景点创建、阻止时间冲突、添加活动、编辑清单、记录支出、保存、刷新重开、修改需求、修改状态、删除等操作。另验证了成都天气、不同浏览器隔离、过期版本拒绝和事务失败回滚。真实模型端点和 Linux 服务器尚待联调。
+已在 [线上站点](https://tripmate.swustmarket.xyz/) 验证 Agnes 3.0 Flash 生成、单日调整、保存重开与天气查询。服务由 systemd 管理，监听 127.0.0.1:18087。Nginx 配置和服务文件在 deploy/。服务目录 /opt/tripmate，运行库 /var/lib/tripmate/tripmate.db。密钥从 root 专用的 /etc/tripmate/service.env 读取，权限为 600。更新后执行 sudo systemctl restart tripmate。更改站点配置后先用 sudo nginx -t 检查。
+
+本机 Windows 启动脚本在没有 AI_KEY 时读取当前用户的 DPAPI 文件。更新密钥时使用 PowerShell 的安全输入，重启本机服务后生效。
+
+```powershell
+$dir = New-Item -ItemType Directory -Force -Path "$env:LOCALAPPDATA\TripMate"
+Read-Host 'Agnes Key' -AsSecureString | ConvertFrom-SecureString | Set-Content -LiteralPath "$dir\agnes.dpapi" -NoNewline -Encoding ascii
+```
+
+完成本机编译后运行 `python scripts/seed_demo_via_api.py`。打开的演示页在 18088 端口使用独立的 build/demo 数据库，禁用天气和 AI 联网。使用同一浏览器再次访问演示入口可打开已保存的同名旅行。按 Ctrl+C 停止。运行 `python scripts/check_api.py` 可用临时库和模拟模型检查异常处理，详见[测试用例与结果](docs/测试用例与结果.md)。

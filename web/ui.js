@@ -7,7 +7,10 @@ export const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({
 })[c])
 export const money = n => '¥ '+Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2})
 export const place = id => state.places.find(p=>p.id===Number(id))
-export const photo = key => `/assets/${key}.webp`
+export const photo = (key,small=false) => {
+    const path=small ? String(key).replace(/^places\//,'places/small/') : key
+    return `/assets/${path}.webp`
+}
 export const today = () => new Date(Date.now()+28800000).toISOString().slice(0,10)
 export const addDays = (date,n) => new Date(Date.parse(date)+n*86400000).toISOString().slice(0,10)
 export const duration = t => Math.round((Date.parse(t.end_date)-Date.parse(t.start_date))/86400000)+1
@@ -18,6 +21,7 @@ const lines = {
     plane:'M1 10 23 3 16.5 21 10 15.5 7.5 20 6 13Z M6 13 23 3 10 15.5',
     northeast:'M5 19 19 5M6 5H19V18',
     plus:'M12 4V20M4 12H20', minus:'M4 12H20', close:'M5 5 19 19M19 5 5 19',
+    expand:'M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15',
     search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM16 16l6 6',
     pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
     heart:'M20.6 5.4a5.5 5.5 0 0 0-7.8 0L12 6.2l-.8-.8a5.5 5.5 0 0 0-7.8 7.8L12 21.6l8.6-8.4a5.5 5.5 0 0 0 0-7.8Z',
@@ -75,7 +79,7 @@ export function heart(id) {
 export function cards(list,mode='') {
     return list.map(p=>`<article class="postcard ${mode}">
         <a href="#place/${p.id}">
-            <img class="cover" src="${photo(p.art)}" alt="${escape(p.label)}风景示意图" loading="lazy">
+            <img class="cover" src="${photo(p.art,true)}" alt="${escape(p.label)}${p.illustration?' AI 示意图':'实景'}" loading="lazy">
             <div class="caption">
                 <h3>${escape(p.label)}</h3>
                 ${mode==='inspo'?'':`<span>${icon('pin')}${escape(p.region)}</span>`}

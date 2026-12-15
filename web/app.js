@@ -1,10 +1,13 @@
 import { $,app,api,state,escape as h,icon,flight,photo,place,heart,cards,banner,tabs,options,empty,toast,dialog } from './ui.js'
 import { newTrip,myTrips,showPlan,preview } from './planner.js'
+import { photoIds } from './photos.js'
 
 const nav = [['home','首页'],['explore','探索目的地'],['trips','我的旅行'],['favorites','收藏夹']]
 const categories=['全部','自然风光','历史人文','城市漫游','亲子旅行','美食街区']
-const artIds=[2302,2301,230202,230101,230102,230103,230104,230105,230201]
-const covers={2302:'jiuzhai',2301:'chengdu',230102:'wuhou',230103:'jinli'}
+const featuredIds=[2302,2301,200101,220101,120102,210104,230202,230101,230102,230103,230104,230105,230201]
+const covers={2302:'jiuzhai',2301:'chengdu',230102:'wuhou',230103:'jinli',
+    230202:230202,230101:230101,230104:230104,230105:230105,230201:230201}
+const coverFor=id=>photoIds.has(id)?`places/${id}`:covers[id]
 const scripts={2301:'Chengdu',2302:'Jiuzhaigou',230201:'Jiuzhaigou',230202:'Huanglong',
     230101:'Giant Panda',230102:'Wuhou Shrine',230103:'Jinli',230104:'Du Fu Cottage',230105:'Kuanzhai Alley'}
 
@@ -14,14 +17,16 @@ function prepare(data) {
         const dest = data.destinations.find(d=>d.id===p.destination_id) || p
         const province = data.provinces.find(x=>x.id===dest.province_id)?.name || ''
         const city = dest.city_name.replace(/市$|藏族羌族自治州$/,'')
-        const region=province.replace(/省$/,'')+' · '+city
+        const area=province.replace(/(省|市|特别行政区|(?:壮族|回族|维吾尔)?自治区)$/,'')
+        const region=area===city?city:area+' · '+city
         const label=({2301:'成都',2302:'九寨沟',230201:'九寨沟景区',230202:'黄龙',230101:'成都大熊猫基地'})[p.id]||p.name
         const tags = [p.travel_types,p.category,p.tags].join(',')
         const kind=/亲子/.test(tags)&&p.destination_id?'亲子旅行':/自然/.test(tags)?'自然风光':
             !p.destination_id?'城市漫游':/美食/.test(tags)?'美食街区':'历史人文'
-        const rank=artIds.indexOf(p.id)
-        const art=covers[p.id]||(rank>=0?p.id:covers[dest.id]||'train')
-        return {...p,dest,region,province,city,label,kind,art,rank:rank<0?100:rank,
+        const rank=featuredIds.indexOf(p.id)
+        const art=coverFor(p.id)||coverFor(dest.id)||'train'
+        const illustration=!photoIds.has(p.id)||p.id===30103
+        return {...p,dest,region,province,city,label,kind,art,illustration,rank:rank<0?100:rank,
             search:[label,province,city,p.name,p.city_name,p.category,tags,kind,dest.name].join(' ').toLowerCase()}
     }).sort((a,b)=>a.rank-b.rank)
 }
@@ -48,7 +53,7 @@ function search(value='') {
     return `<form class="search">${icon('pin')}<input aria-label="搜索目的地" type="search" name="q"
         placeholder="搜索城市、景点或旅行灵感" value="${h(value)}"><button aria-label="搜索">${icon('search')}</button></form>`
 }
-function slider(images) {
+function slider(images,setupViewer) {
     let index=0
     const hero=$('.banner')
     const controls=document.createElement('div')
@@ -57,12 +62,15 @@ function slider(images) {
         ${images.map((_,i)=>`<button class="dot ${i===0?'on':''}" data-index="${i}" aria-label="第${i+1}张"></button>`).join('')}
         <button data-next="1" aria-label="下一张">${icon('right')}</button>`
     hero.append(controls)
+    const update=setupViewer?.(controls)
+    update?.(0)
     controls.onclick=e=>{
         const button=e.target.closest('button')
-        if(!button) return
+        if(!button || button.classList.contains('expand')) return
         index=button.dataset.index!==undefined?+button.dataset.index:(index+Number(button.dataset.next)+images.length)%images.length
         hero.style.setProperty('--pic',`url('${photo(images[index])}')`)
         hero.dataset.slide=String(index)
+        update?.(index)
         controls.querySelectorAll('.dot').forEach((b,i)=>b.classList.toggle('on',i===index))
     }
 }
@@ -138,12 +146,61 @@ function explore(keyword) {
     $('.filters').onchange=()=>filter()
     filter()
 }
+function photoViewer(gallery,controls) {
+    const viewer=document.createElement('dialog')
+    viewer.className='viewer'
+    viewer.setAttribute('aria-label','查看大图')
+    viewer.innerHTML=`<button class="dismiss" aria-label="关闭大图">${icon('close')}</button>
+        <img alt="">
+        <div class="between"><button data-step="-1" aria-label="上一张">${icon('left')}</button>
+        <a target="_blank" rel="noopener"></a>
+        <button data-step="1" aria-label="下一张">${icon('right')}</button></div>`
+    app.append(viewer)
+    const step=offset=>$(`.detail [data-next="${offset}"]`).click()
+    viewer.onclick=e=>{
+        const button=e.target.closest('button')
+        if(button?.dataset.step)step(button.dataset.step)
+        else if(button||e.target===viewer)viewer.close()
+    }
+    viewer.onkeydown=e=>{
+        if(e.key==='ArrowLeft')step(-1)
+        if(e.key==='ArrowRight')step(1)
+    }
+    const expand=document.createElement('button')
+    expand.className='expand'
+    expand.setAttribute('aria-label','查看大图')
+    expand.innerHTML=icon('expand')
+    controls.append(expand)
+    let current=0
+    expand.onclick=()=>{viewer.showModal();update(current)}
+    function update(index) {
+        current=index
+        const item=gallery[index]
+        const source=$('.photo-source')
+        source.href=`/credits.html#p${item.id}`
+        source.textContent=item.illustration?'AI 示意图 ↗':'实景摄影 ↗'
+        source.title=item.label+' · 查看图片署名与来源'
+        $('.detail').dataset.place=item.id
+        if(viewer.open){
+            const img=$('img',viewer)
+            img.src=photo(item.art)
+            img.alt=item.label
+            const link=$('a',viewer)
+            link.href=source.href
+            link.textContent=`${index+1} / ${gallery.length}　${item.label} · ${source.textContent}`
+        }
+    }
+    return update
+}
+
 function detail(p) {
     if(!p) {app.innerHTML=empty('该地点暂未收录');return}
     const dest=p.dest
     const related=state.places.filter(a=>a.destination_id===dest.id)
-    const hero=({2302:'lake',230201:'lake',2301:'city'})[p.id]||p.art
-    const images=[...new Set([hero,...related.map(x=>x.art),p.art,place(dest.id)?.art].filter(Boolean))]
+    const hero=({2302:'lake',2301:'city'})[p.id]||p.art
+    const gallery=[{...p,art:hero},...related,p,place(dest.id)]
+        .filter((item,i,all)=>item && all.findIndex(x=>x?.art===item.art)===i)
+    const images=gallery.map(item=>item.art)
     const tips=state.travel_tips.filter(t=>t.destination_id===dest.id)
     const duration=p.recommended_duration || (p.recommended_days?p.recommended_days+' 天':'灵活安排')
     const season=(p.best_seasons||'待补充').split(/[，；]/)[0].replace(/彩林(观赏期|季)$/,'')
@@ -163,7 +220,7 @@ function detail(p) {
         }
         $('#information').innerHTML=`<h2>${index?activeTabs[index]:'走进'+h(p.label)} <em>${['Overview','Highlights','Getting there','Tips'][index]}</em></h2>
           ${descriptions[index].filter(Boolean).map(t=>`<p>${h(t)}</p>`).join('')||'<p>暂无相关资料</p>'}
-          ${index===0?`<div class="thumbs">${images.slice(1,4).map((img,i)=>`<button data-photo="${i+1}"><img src="${photo(img)}" alt="切换风景示意图"></button>`).join('')}</div>`:
+          ${index===0?`<div class="thumbs">${gallery.slice(1,4).map((item,i)=>`<button data-photo="${i+1}"><img src="${photo(item.art,true)}" alt="查看${h(item.label)}"></button>`).join('')}</div>`:
           `<p class="muted">${h(p.source)}　${h(p.verified_at)}</p>`}`
         $('#information').onclick=e=>{
             const btn=e.target.closest('[data-photo]')
@@ -172,7 +229,8 @@ function detail(p) {
     }
     app.innerHTML=banner(images[0],`<div><a href="#explore">探索目的地</a>　/　${h(p.province)}　/　${h(p.city)}
         <h1>${h(p.label)}</h1><em>${scripts[p.id]||'Discover'}</em>
-        <div>${icon('pin')} ${h(p.province)} · ${h(dest.city_name)}</div></div>`,'detail')+
+        <div>${icon('pin')} ${h(p.province)} · ${h(dest.city_name)}</div></div>
+        <a class="photo-source" target="_blank" rel="noopener"></a>`,'detail')+
       `<section class="wrap">${tabs(activeTabs,0)}
         <div class="columns"><div id="information"></div><aside class="panel tips">
             <h2>旅行小贴士</h2><p>${icon('calendar')}建议游玩 <b>${h(duration)}</b></p>
@@ -180,7 +238,7 @@ function detail(p) {
             <p>${icon('mountain')}景点类型 <b>${h(p.kind)}</b></p>
             <div class="actions"><a class="primary" href="#new/${p.id}">${icon('plus')} 加入旅行计划</a>${heart(p.id)}</div></aside>
         </div></section>`
-    if(images.length>1)slider(images)
+    slider(images,controls=>photoViewer(gallery,controls))
     renderTab(0)
     $('.tabs').onclick=e=>{
         const btn=e.target.closest('[data-tab]')

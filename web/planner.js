@@ -1,6 +1,7 @@
 import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,options,empty,tabs,modal,today,addDays,duration,money } from './ui.js'
 import { planContent } from './sections.js'
 import { mountAssistant } from './assistant.js'
+import { printable } from './print.js'
 
 export const preview = () => JSON.parse(sessionStorage.getItem('draft')||'null')
 const saveDraft = trip => sessionStorage.setItem('draft',JSON.stringify(trip))
@@ -167,7 +168,7 @@ export async function myTrips() {
         const current=shown.filter(t=>t.status!=='已完成')
         $('#list').innerHTML=!shown.length?empty(trips.length?'没有找到匹配的旅行':'准备好下一次出发了吗？','#new','新建旅行'):
           current.map(t=>`<article class="journey">
-            <a href="#plan/${t.id}"><img src="${photo(t.destination_id===2301?'city':place(t.destination_id)?.art||'train')}" alt="${h(t.title)}"></a>
+            <a href="#plan/${t.id}"><img src="${photo(t.destination_id===2301?'city':place(t.destination_id)?.art||'train',true)}" alt="${h(t.title)}"></a>
             <div class="journey-info">
             <div class="between"><span class="link">●　${h(t.status)}</span><button aria-label="删除旅行" data-delete="${t.id}">${icon('trash')}</button></div>
             <h2>${h(t.title)}</h2>
@@ -176,7 +177,7 @@ export async function myTrips() {
                 <a class="primary" href="#plan/${t.id}">查看方案 ${icon('arrow')}</a></div>
             </div></article>`).join('')+(memories.length?`<h2>旅行足迹 <em>Memories</em></h2>
               <div class="memories">${memories.map(t=>`<article class="postcard">
-                <a href="#plan/${t.id}"><img class="cover" alt="" src="${photo(place(t.destination_id)?.art||'train')}">
+                <a href="#plan/${t.id}"><img class="cover" alt="" src="${photo(place(t.destination_id)?.art||'train',true)}">
                 <div class="caption"><h3>${h(t.title)}</h3></div></a>
                 <button class="love" aria-label="删除旅行" data-delete="${t.id}">${icon('trash')}</button></article>`).join('')}</div>`:'')
     }
@@ -225,10 +226,15 @@ export function showPlan(t) {
         <h1><button id="title" title="修改名称与状态">${h(t.title)}</button> <em>${label}</em></h1>
         <div class="metadata"><span>${icon('calendar')} ${dateRange(t)}</span><span>${icon('person')} ${t.people_count} 人</span>
             <span>${icon('wallet')} <span id="total">${t.budget==null?'未设预算':money(t.budget)}</span></span></div></div>
-        <div class="actions"><button class="secondary" id="edit">${icon('edit')} 编辑需求</button>
+        <div class="actions"><button id="print" title="打印或另存为 PDF">导出 PDF</button>
+          <button class="secondary" id="edit">${icon('edit')} 编辑需求</button>
           <button class="create" id="save">保存方案</button></div>`,'plan')+
         `<section class="wrap">${tabs(nav,0,'section')}<div id="plan-body"></div></section>`
     const root=$('#plan-body')
+    const output=document.createElement('article')
+    output.id='printout'
+    app.append(output)
+    $('#print').onclick=()=>window.print()
     function draft() {
         const previous=preview()
         if(previous && location.hash!=='#draft'&&!confirm('当前浏览器已有一份未保存的草稿，是否用这次修改替换？')) {
@@ -241,6 +247,7 @@ export function showPlan(t) {
     }
     function render(changed=false) {
         if(changed&&!draft())return
+        output.innerHTML=printable(t)
         const packed=t.packing_items.filter(x=>x.is_packed).length
         const spent=t.expenses.reduce((sum,x)=>sum+Math.round(x.amount*100),0)/100
         const controls=planContent(t,tab,view,render,spent)

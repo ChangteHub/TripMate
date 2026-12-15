@@ -8,6 +8,10 @@
 
 ## 1. 设计约定
 
+Web 版运行时在基础脚本的 12 张表之外追加两张表。`web_owners` 使用 `trip_id` 作为主键并外键关联 `trips`，记录匿名访客标识 `owner` 和修订号 `revision`，删除旅行时级联清理。`ai_usage` 以北京时间日期 `day` 为主键，记录当日模型请求次数 `calls`。计数表不保存请求或回答。初始化代码见 [server.cpp](../src/server.cpp)。
+
+截至 2026 年 12 月 16 日，本地与线上均已导入 9 批资料，共 34 个省级行政区、40 个目的地、160 个景点、121 条美食和 83 条旅行提示。导入检查仍提示 7 个待核验字段。
+
 | 约定 | 说明 |
 | --- | --- |
 | 主键 | 资料库表（provinces/destinations/attractions/local_foods/travel_tips）使用**显式稳定 ID**；用户业务表使用 `INTEGER PRIMARY KEY AUTOINCREMENT` |

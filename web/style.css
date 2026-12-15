@@ -108,6 +108,8 @@ main:has(.home){
 .recent span{color:var(--muted);gap:.4em;white-space:nowrap}
 .recent+.recent{border-top:1px solid var(--line)}
 footer{text-align:center;color:#828988;font-size:clamp(10px,1.1dvh,14px);line-height:var(--credit);height:var(--credit)}
+footer a{color:var(--teal)}
+footer a:hover,.photo-source:hover{text-decoration:underline;text-underline-offset:3px}
 .explore h1{margin:.04em 0 .24em}
 .explore em{font-size:2.37rem;display:flex;gap:.22em;align-items:center;width:fit-content}
 .explore .flight{width:2.25em}
@@ -140,6 +142,23 @@ footer{text-align:center;color:#828988;font-size:clamp(10px,1.1dvh,14px);line-he
 .empty .primary{margin:2rem auto 0;width:fit-content}
 main>.empty{background:linear-gradient(#4f8ba4 0 90px,transparent 90px);padding-top:12rem}
 .detail{min-height:max(255px,46dvh);padding-top:10dvh}
+.banner.detail:before{background:linear-gradient(#06263e82,transparent 40%),linear-gradient(90deg,#06263685,transparent 77%)}
+.photo-source{position:absolute;bottom:8.5%;right:calc(3.4vw + 11.6em);white-space:nowrap;font-size:.8em;text-shadow:0 1px 4px #123c42;padding:.24em .8em;background:#10272d70;border-radius:2em}
+.detail:is([data-place="100103"],[data-place="170101"],[data-place="340104"],[data-place="220102"]){background-position:center 20%}
+img:is([src$="/100103.webp"],[src$="/170101.webp"],[src$="/340104.webp"],[src$="/220102.webp"]){object-position:center 20%}
+.detail[data-place="200101"]{background-position:center 74%}
+.detail[data-place="210104"]{background-position:center 60%}
+dialog.viewer{width:100%;max-width:none;height:100dvh;max-height:none;background:#081615f5;color:white;border-radius:0;padding:0}
+.viewer[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.viewer img{height:100%;object-fit:contain;min-height:0}
+.viewer button{width:44px;height:44px;flex:none;border-radius:50%;background:#10272d70}
+.viewer button:hover{background:#ffffff30}
+.viewer .dismiss{position:absolute;right:14px;top:14px}
+.viewer .between{padding:10px 4%;font-size:.9rem;text-align:center;gap:.4rem}
+.viewer a:hover{text-decoration:underline}
+body:has(.viewer[open]){overflow:hidden}
+.detail>div:first-child{max-width:78%}
+.cover[src*="/places/"],.thumbs img[src*="/places/"]{filter:saturate(1.1) contrast(1.04)}
 .detail h1{margin-top:.18em;font-size:clamp(40px,min(5.1vw,8.5dvh),115px)}
 .detail em{margin-bottom:.42em}
 .columns{display:grid;grid-template-columns:minmax(0,2fr) minmax(310px,1fr);gap:2.7vw;margin-top:3.25dvh;align-items:start}
@@ -178,7 +197,8 @@ main>.empty{background:linear-gradient(#4f8ba4 0 90px,transparent 90px);padding-
   #results .results{gap:2dvh 1.3vw}
   #results .result a{display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:inherit;min-height:135px;height:calc((55.2dvh - var(--credit)) / 2 - 2px)}
   #results .result img{height:100%;aspect-ratio:auto}
-  #results .caption{min-height:5.95dvh;flex-wrap:nowrap}
+  #results .caption{min-height:5.95dvh;flex-wrap:nowrap;min-width:0;gap:.45em}
+  #results .caption span{overflow:hidden;text-overflow:ellipsis;max-width:38%}
   #results .caption h3{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   #results small{white-space:nowrap}
   .explore{padding:8dvh 5.65vw 2dvh;min-height:33dvh}
@@ -243,6 +263,8 @@ main>.empty{background:linear-gradient(#4f8ba4 0 90px,transparent 90px);padding-
   .slider{bottom:18px}
   .thumbs img{height:auto;aspect-ratio:1.45}
   .detail .slider{right:5%;transform:none}
+  .photo-source{bottom:calc(7% + 3.8em);right:5%;font-size:11px}
+  .detail>div:first-child{max-width:70%}
 }
 @media(min-width:601px) and (max-width:800px){
   :root{font-size:14px}
@@ -289,7 +311,10 @@ main>.empty{background:linear-gradient(#4f8ba4 0 90px,transparent 90px);padding-
   .detail h1{font-size:2.15rem;max-width:88vw}
   .detail em{font-size:1.8rem}
   .detail>div:first-child{font-size:.85rem}
-  .detail .slider{bottom:11%;gap:.1em}
+  .detail .slider{bottom:11%;gap:.38em}
+  .photo-source{bottom:calc(11% + 3.4em)}
+  .detail .slider button:not(.dot){margin:0}
+  .detail .slider{font-size:13px}
   .detail+.wrap .columns{margin:.82rem 0 0;gap:.82rem}
   #information p{font-size:.93rem}
   .tips p{padding:.39em 0}
