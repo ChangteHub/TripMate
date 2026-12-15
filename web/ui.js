@@ -1,7 +1,8 @@
 export const $ = (s, root=document) => root.querySelector(s)
 export const app = $('#app')
 export const dialog = $('#dialog')
-export const state = { places: [], favorites: JSON.parse(localStorage.getItem('favorites') || '[]') }
+export const state = { places: [], favorites: [] }
+export const draftKey = ()=>state.user?`draft:${state.user.id}`:'draft'
 export const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 })[c])
@@ -18,6 +19,8 @@ export const options = (items,selected) => items.map(([value,label]) =>
     `<option value="${escape(value)}" ${String(selected)===String(value)?'selected':''}>${escape(label)}</option>`).join('')
 
 const lines = {
+    eye:'M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    lock:'M6 10H18Q20 10 20 12V19Q20 21 18 21H6Q4 21 4 19V12Q4 10 6 10ZM7 10V7A5 5 0 0 1 17 7V10M12 14V17',
     plane:'M1 10 23 3 16.5 21 10 15.5 7.5 20 6 13Z M6 13 23 3 10 15.5',
     northeast:'M5 19 19 5M6 5H19V18',
     plus:'M12 4V20M4 12H20', minus:'M4 12H20', close:'M5 5 19 19M19 5 5 19',
@@ -61,12 +64,15 @@ export function toast(message) {
 }
 
 export async function api(path,data,method = data?'POST':'GET') {
+    const headers={'Content-Type':'application/json','X-TripMate':'1'}
+    if(state.user!==undefined)headers['X-TripMate-Account']=state.user?.id||'guest'
     const res = await fetch('/api/'+path,{
-        method, headers:{'Content-Type':'application/json','X-TripMate':'1'},
+        method, headers,
         body:data?JSON.stringify(data):undefined
     })
     if(res.status===429 && !res.headers.get('content-type')?.includes('json'))throw Error('操作太频繁，请稍后再试')
     const result = await res.json().catch(()=>{throw Error('服务暂时不可用，请稍后再试')})
+    if(res.status===401 && result.accountChanged)location.reload()
     if (!res.ok) throw new Error(result.error||'操作失败，请重试')
     return result
 }

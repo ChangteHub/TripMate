@@ -1,6 +1,7 @@
-import { $,app,api,state,escape as h,icon,flight,photo,place,heart,cards,banner,tabs,options,empty,toast,dialog } from './ui.js?v=b9a3d789fe56'
-import { newTrip,myTrips,showPlan,preview } from './planner.js?v=014a5d3e57c5'
+import { $,app,api,state,escape as h,icon,flight,photo,place,heart,cards,banner,tabs,options,empty,toast,dialog } from './ui.js?v=faac0ef1fc75'
+import { newTrip,myTrips,showPlan,preview } from './planner.js?v=d0bed3e5f13a'
 import { photoIds } from './photos.js?v=2824f2a6035c'
+import { accountPage,guestFavorites } from './account.js?v=2cba27e2e036'
 
 const nav = [['home','首页'],['explore','探索目的地'],['trips','我的旅行'],['favorites','收藏夹']]
 const categories=['全部','自然风光','历史人文','城市漫游','亲子旅行','美食街区']
@@ -13,6 +14,7 @@ const scripts={2301:'Chengdu',2302:'Jiuzhaigou',230201:'Jiuzhaigou',230202:'Huan
 
 function prepare(data) {
     Object.assign(state,data)
+    if(!state.user)state.favorites=guestFavorites()
     state.places=[...data.destinations,...data.attractions].map(p=>{
         const dest = data.destinations.find(d=>d.id===p.destination_id) || p
         const province = data.provinces.find(x=>x.id===dest.province_id)?.name || ''
@@ -35,7 +37,9 @@ function header(page) {
     const active=({place:'explore',plan:'trips',draft:'trips'})[page]||page
     $('header').innerHTML=`<a class="brand" href="#home">${icon('plane')}TripMate</a>
         <nav>${nav.map(([path,label])=>`<a class="${active===path?'current':''}" href="#${path}">${label}</a>`).join('')}</nav>
-        <a class="create" href="#new">${icon('plus')}新建旅行</a>
+        <div class="header-actions"><a class="create" href="#new" aria-label="新建旅行">${icon('plus')}<span>新建旅行</span></a>
+        <a href="#me" class="me-link" aria-label="我的" ${['me','login','register'].includes(page)?'aria-current="page"':''}>
+            <span>${state.user?h(Array.from(state.user.nickname)[0]):icon('person')}</span>我的</a></div>
         <button id="menu" aria-label="切换导航">${icon('menu')}</button>`
     $('#menu').onclick=()=>$('nav').classList.toggle('open')
     $('header').onclick=e=>{
@@ -260,13 +264,20 @@ function favorites() {
     $('.tabs').onclick=e=>{if(e.target.matches('button')){favFilter=+e.target.dataset.tab;favorites()}}
 }
 
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
     const btn=e.target.closest('[data-like]')
     if(!btn)return
     const id=+btn.dataset.like
     const liked=state.favorites.includes(id)
-    state.favorites=liked?state.favorites.filter(x=>x!==id):[id,...state.favorites]
-    localStorage.setItem('favorites',JSON.stringify(state.favorites))
+    if(state.user){
+        btn.disabled=true
+        try {
+            state.favorites=(await api('account/favorites',{place_id:id,liked:!liked})).favorites
+        } catch(err){btn.disabled=false;toast(err.message);return}
+    }else{
+        state.favorites=liked?state.favorites.filter(x=>x!==id):[id,...state.favorites]
+        localStorage.setItem('favorites',JSON.stringify(state.favorites))
+    }
     if(location.hash==='#favorites')favorites()
     else btn.outerHTML=heart(id)
     toast(liked?'已取消收藏':'已加入收藏夹')
@@ -284,6 +295,7 @@ async function route() {
             case 'explore': explore(decodeURIComponent(arg));break
             case 'place': detail(place(arg));break
             case 'favorites': favorites();break
+            case 'me': case 'login': case 'register': await accountPage(page);break
             case 'trips': await myTrips();break
             case 'new': newTrip(place(arg));break
             case 'edit': newTrip(null,preview());break
@@ -301,8 +313,11 @@ async function route() {
 try {
     prepare(await api('catalog'))
     window.addEventListener('hashchange',route)
+    window.addEventListener('storage',e=>{
+        if(e.key==='tripmate-session')location.reload()
+    })
     window.addEventListener('pageshow',e=>{
-        if(e.persisted)$('.home .dot[data-index="0"]')?.click()
+        if(e.persisted)location.reload()
     })
     await route()
 } catch(err) {

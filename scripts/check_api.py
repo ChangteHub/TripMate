@@ -1,6 +1,7 @@
 """离线回归测试。使用临时数据库和本地模拟接口，不会调用真实模型。"""
 import json
 import sqlite3
+import secrets
 import tempfile
 import threading
 import time
@@ -48,6 +49,47 @@ def client():
             assert response.status==expected,(response.status,expected,raw[:200])
             return json.loads(raw) if expected!=413 else None
     return call
+
+
+def check_accounts(call,saved,work):
+    path='trips/'+str(saved['id'])
+    credentials=dict(username='Traveler',password=secrets.token_hex(12))
+    call('account/register',dict(username='invalid user',password=credentials['password']),400)
+    call('account/register',dict(username='bad',password='short'),400)
+    call('account/favorites',dict(place_id=2301,liked=True),401)
+    result=call('account/register',dict(**credentials,merge=True,favorites=[2301,2302,2301]))
+    assert result['user']['username']=='Traveler' and set(result['favorites'])=={2301,2302}
+    assert call(path)==saved
+    second=client()
+    second('account/register',dict(credentials,username='traveler'),409)
+    second('account/login',dict(credentials,password=secrets.token_hex(12)),401)
+    assert second('account/login',dict(credentials,username='traveler'))==result
+    assert second(path)==saved
+    second('account/profile',dict(nickname='小满'))
+    second('account/favorites',dict(place_id=2301,liked=False))
+    assert call('account')['favorites']==[2302]
+    assert call('account')['user']['nickname']=='小满'
+    other=client()
+    other('account/register',dict(username='other',password=secrets.token_hex(12)))
+    other(path,expected=404)
+    other('trips',saved,409)
+    assert not other('account')['favorites'] and not other('trips')
+    next_password=secrets.token_hex(12)
+    call('account/password',dict(password=secrets.token_hex(12),new_password=next_password),401)
+    call('account/password',dict(password=credentials['password'],new_password=next_password))
+    assert not second('account')['user'] and not call('account')['user']
+    call('account/login',credentials,401)
+    call('account/login',dict(credentials,password=next_password))
+    assert call(path)==saved
+    call('account/logout',{})
+    call(path,expected=404)
+    assert not call('trips')
+    with sqlite3.connect(work/'data/tripmate.db') as db:
+        assert db.execute('SELECT count(*) FROM web_sessions').fetchone()[0]==1
+        assert db.execute('SELECT count(*) FROM web_users').fetchone()[0]==2
+        assert not db.execute('PRAGMA foreign_key_check').fetchall()
+    db.close()
+    print('PASS registration, guest transfer, login, favorites, account isolation, password rotation and logout')
 
 
 def check(work,provider):
@@ -98,6 +140,7 @@ def check(work,provider):
             assert not db.execute('PRAGMA foreign_key_check').fetchall()
         db.close()
         print('PASS restart and incremental import')
+        check_accounts(call,updated,work)
     finally:
         p.terminate()
         p.wait()

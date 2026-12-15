@@ -1,10 +1,10 @@
-import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,options,empty,tabs,modal,today,addDays,duration,money } from './ui.js?v=b9a3d789fe56'
-import { planContent } from './sections.js?v=8a83590af5cf'
-import { mountAssistant } from './assistant.js?v=a42e06984f07'
-import { printable } from './print.js?v=25138bd3a9fa'
+import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,options,empty,tabs,modal,today,addDays,duration,money,draftKey } from './ui.js?v=faac0ef1fc75'
+import { planContent } from './sections.js?v=08a0a9ff3b6a'
+import { mountAssistant } from './assistant.js?v=f6c54e93577e'
+import { printable } from './print.js?v=2868ba4336dc'
 
-export const preview = () => JSON.parse(sessionStorage.getItem('draft')||'null')
-const saveDraft = trip => sessionStorage.setItem('draft',JSON.stringify(trip))
+export const preview = () => JSON.parse(sessionStorage.getItem(draftKey())||'null')
+const saveDraft = trip => sessionStorage.setItem(draftKey(),JSON.stringify(trip))
 const statuses=['准备中','进行中','已完成']
 const dateRange=t=>t.start_date.replaceAll('-','.')+' – '+t.end_date.replaceAll('-','.')
 const prefs=[['美食','food'],['自然','mountain'],['人文','leaf'],['摄影','camera'],['亲子','person'],['休闲','sun']]
@@ -183,7 +183,7 @@ export async function myTrips() {
     }
     if(unsaved)$('#discard').onclick=()=>{
         if(confirm('放弃这份未保存的修改？')){
-            sessionStorage.removeItem('draft')
+            sessionStorage.removeItem(draftKey())
             $('.draft').remove()
         }
     }
@@ -203,7 +203,7 @@ export async function myTrips() {
         if(!confirm('永久删除「'+trip.title+'」及其行程、行李和消费记录？'))return
         try{
             await api('trips/'+trip.id,{revision:trip.revision},'DELETE')
-            if(preview()?.id===trip.id)sessionStorage.removeItem('draft')
+            if(preview()?.id===trip.id)sessionStorage.removeItem(draftKey())
             await myTrips()
             toast('旅行已删除')
         }catch(err){toast(err.message)}
@@ -310,7 +310,7 @@ export function showPlan(t) {
                     toast('保存期间有新修改，请再次保存')
                     return
                 }
-                if(location.hash==='#draft')sessionStorage.removeItem('draft')
+                if(location.hash==='#draft')sessionStorage.removeItem(draftKey())
                 if(location.hash==='#plan/'+saved.id)showPlan(saved)
                 else location.hash='plan/'+saved.id
             }

@@ -1,4 +1,4 @@
-import { $,icon,modal,api,escape as h,photo,state,place,options,money,addDays,duration,today } from './ui.js?v=b9a3d789fe56'
+import { $,icon,modal,api,escape as h,photo,state,place,options,money,addDays,duration,today } from './ui.js?v=faac0ef1fc75'
 
 const costTypes=['交通','住宿','餐饮','门票','当地交通','其他']
 const amountInput=(name,value='')=>`<input required name="${name}" type="number" step="0.01" min="0" max="100000000" value="${h(value)}">`

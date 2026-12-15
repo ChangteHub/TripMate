@@ -11,7 +11,7 @@ python scripts/import_seed.py
 .\start.ps1
 ```
 
-打开 [TripMate](http://127.0.0.1:8080/)。启动脚本优先使用 D 盘现有 MSYS2 UCRT64 环境，需要 GCC、CMake、Ninja、pkg-config、SQLite 和 libcurl。
+打开 [TripMate](http://127.0.0.1:8080/)。启动脚本优先使用 D 盘现有 MSYS2 UCRT64 环境，需要 GCC、CMake、Ninja、pkg-config、SQLite、OpenSSL 和 libcurl。
 
 ## Linux 服务器
 
@@ -20,7 +20,7 @@ python scripts/import_seed.py
 以下是 Debian 或 Ubuntu 的构建命令。将源码、CMakeLists.txt、vendor、web、database、scripts、data/seed 放在同一项目根目录。生产数据库放在持久化目录中，服务用户需对该目录和数据库有写权限。版本更新时使用增量导入保留已有旅行。
 
 ```sh
-sudo apt-get install build-essential cmake pkg-config libsqlite3-dev libcurl4-openssl-dev python3 ca-certificates
+sudo apt-get install build-essential cmake pkg-config libsqlite3-dev libssl-dev libcurl4-openssl-dev python3 ca-certificates
 python3 scripts/import_seed.py
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 2
@@ -44,11 +44,12 @@ cmake --build build --parallel 2
 - 首页、探索和详情从 GET /api/catalog 读取资料。现有 34 个省级行政区、40 组目的地、160 个景点、121 条美食、83 条提示。200 个地点均有独立封面，其中 190 张为实景照片、10 张为 AI 示意图。7 项预约或营业信息仍需核实。
 - [图片署名](web/credits.html)按地点列出来源、作者和许可。新增照片时，在 `web/assets/places/` 和子目录 `small/` 分别放入以地点编号命名的 WebP 大图和 640 像素宽的缩略图，同步更新 `web/photos.js` 与署名页。照片沿用各自许可。
 - POST /api/assistant 接收旅行需求、活动、当前天数、消息和最近三轮对话。回答问题或生成单日替换建议。点「应用」只更新浏览器草稿，点「保存方案」才持久化。导出 PDF 通过浏览器打印当前草稿。
-- 收藏保存在当前浏览器的 localStorage。每个标签页有一份 sessionStorage 草稿。点击保存方案后，旅行和明细写入 SQLite。
-- 首次启动自动创建 web_owners，使用匿名 Cookie 归属旅行并记录修订号。使用同一站点和浏览器可以重开旅行。清除 Cookie 或更换浏览器后会得到新的访问身份。
+- 访客旅行关联当前浏览器的 Cookie，访客收藏保存在 localStorage。通过右上角「我的」注册或登录，可选择合并访客旅行和收藏。合并会转移归属，退出后访客无法再打开这些旅行。草稿按身份和标签页分开存放，跨设备查看前请先保存。
+- 用户名为 3–24 位字母、数字或下划线，忽略大小写。密码为 8–128 个字符。账号页支持修改昵称和密码，暂未提供忘记密码找回。会话有效期 30 天，退出注销本次会话，修改密码注销全部会话。
+- GET /api/account 返回当前身份及账号收藏。POST /api/account/ 下提供 register、login、logout、profile、password 和 favorites。生产环境须启用 HTTPS、TRIP_SECURE=1 和站点配置中的登录限流。
 - POST /api/plan 返回待确认的安排。AI 输出字段为 advice、itinerary_items、packing_items、budget_estimates，具体约定见 src/services.cpp。C++ 在写入前校验景点、日期、冲突、数量及金额。AI 请求失败时可以切回本地规划。启用 AI 后，服务会把旅行需求、选中目的地的景点资料和天气上下文发给配置的模型。
 - POST /api/weather 查询可用日期的天气，缓存两小时。天气和地名数据来自 [Open-Meteo](https://open-meteo.com/)，未覆盖的日期使用季节参考。
-- GET /api/trips 返回当前浏览器的旅行。GET /api/trips/{id} 读取详情。POST /api/trips 新增或更新，DELETE /api/trips/{id} 删除。写操作使用 X-TripMate 请求头，值为 1。更新及删除需携带 revision，版本落后时返回 409。
+- GET /api/trips 返回当前身份的旅行。GET /api/trips/{id} 读取详情。POST /api/trips 新增或更新，DELETE /api/trips/{id} 删除。写操作使用 X-TripMate 请求头，值为 1。更新及删除需携带 revision，版本落后时返回 409。
 
 网页使用 Allura 和 Noto Serif SC 标题字体子集，授权见 web/assets。HTTP 和 JSON 头文件沿用原 C++ 项目的 cpp-httplib 和 nlohmann/json。
 
