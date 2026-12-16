@@ -1,7 +1,7 @@
-import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,options,empty,tabs,modal,today,addDays,duration,money,draftKey } from './ui.js?v=faac0ef1fc75'
-import { planContent } from './sections.js?v=08a0a9ff3b6a'
-import { mountAssistant } from './assistant.js?v=f6c54e93577e'
-import { printable } from './print.js?v=2868ba4336dc'
+import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,options,empty,tabs,modal,today,addDays,duration,money,draftKey } from './ui.js?v=2730dca49361'
+import { planContent } from './sections.js?v=172b37dae1c7'
+import { mountAssistant } from './assistant.js?v=ad4f9cc2a767'
+import { printable } from './print.js?v=c36d1438cbb2'
 
 export const preview = () => JSON.parse(sessionStorage.getItem(draftKey())||'null')
 const saveDraft = trip => sessionStorage.setItem(draftKey(),JSON.stringify(trip))
@@ -42,7 +42,7 @@ export function newTrip(selected,old) {
             ${field('出发地','pin',`<input name="departure" list="cities" placeholder="出发城市" maxlength="50" required value="${h(t.departure)}">`)}
             <datalist id="cities">${options(choices.map(([,name])=>[name,name]))}</datalist>
             <button id="swap" type="button" aria-label="交换出发地和目的地">${icon('swap')}</button>
-            ${field('目的地','pin',`<select name="destination_id" required>${options(choices,destId)}</select>`)}
+            ${field('目的地','pin',`<select name="destination_id" required>${options([...choices,['__add','＋ 添加旅游城市']],destId)}</select>`)}
           </div>
           ${field('出发日期','calendar',`<input type="date" name="start_date" required value="${start}">`)}
           ${field('返程日期','calendar',`<input type="date" name="end_date" min="${start}" required value="${t.end_date||addDays(start,2)}">`)}
@@ -84,7 +84,12 @@ export function newTrip(selected,old) {
         fields.destination_id.value=target.id
         markFocus()
     }
-    fields.destination_id.onchange=markFocus
+    fields.destination_id.onchange=()=>{
+        if(fields.destination_id.value==='__add'){
+            fields.destination_id.value=destId
+            location.hash='submit'
+        }else markFocus()
+    }
     fields.start_date.onchange=()=>{
         const start=fields.start_date.value
         fields.end_date.min=start
@@ -168,7 +173,7 @@ export async function myTrips() {
         const current=shown.filter(t=>t.status!=='已完成')
         $('#list').innerHTML=!shown.length?empty(trips.length?'没有找到匹配的旅行':'准备好下一次出发了吗？','#new','新建旅行'):
           current.map(t=>`<article class="journey">
-            <a href="#plan/${t.id}"><img src="${photo(t.destination_id===2301?'city':place(t.destination_id)?.art||'train',true)}" alt="${h(t.title)}"></a>
+            <a href="#plan/${t.id}"><img src="${photo(t.destination_id===2301?'city':place(t.destination_id)?.art||'train')}" alt="${h(t.title)}"></a>
             <div class="journey-info">
             <div class="between"><span class="link">●　${h(t.status)}</span><button aria-label="删除旅行" data-delete="${t.id}">${icon('trash')}</button></div>
             <h2>${h(t.title)}</h2>
@@ -177,7 +182,7 @@ export async function myTrips() {
                 <a class="primary" href="#plan/${t.id}">查看方案 ${icon('arrow')}</a></div>
             </div></article>`).join('')+(memories.length?`<h2>旅行足迹 <em>Memories</em></h2>
               <div class="memories">${memories.map(t=>`<article class="postcard">
-                <a href="#plan/${t.id}"><img class="cover" alt="" src="${photo(place(t.destination_id)?.art||'train',true)}">
+                <a href="#plan/${t.id}"><img class="cover" alt="" src="${photo(place(t.destination_id)?.art||'train')}">
                 <div class="caption"><h3>${h(t.title)}</h3></div></a>
                 <button class="love" aria-label="删除旅行" data-delete="${t.id}">${icon('trash')}</button></article>`).join('')}</div>`:'')
     }
@@ -258,7 +263,7 @@ export function showPlan(t) {
             <button data-jump="4">${icon('wallet')} 已支出 <b>${money(spent)} / ${t.budget==null?'未设预算':money(t.budget)}</b></button>
           </div><div class="season-wrap">
           ${state.ai?`<button id="ask" class="primary" aria-haspopup="dialog">${icon('star')} AI 旅行助手</button>`:''}
-          <button class="season" data-jump="2" style="--pic:url('${photo(dest.id===2301?230104:dest.art)}')">
+          <button class="season" data-jump="2" style="--pic:url('${photo(dest.id===2301?'places/230104':dest.art)}')">
           <h3>季节参考</h3><p>${h(dest.best_seasons)}</p></button>
           </div></aside></div>`
         controls.bind($('.section',root))

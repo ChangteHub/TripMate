@@ -50,8 +50,8 @@ static void api(const Request& request, Response& response) {
             setCookie(response,"tripmate",guest,31536000);
         }
         string owner=session.owner(guest);
-        if (path.find("/api/account/")==0 && request.body.size()>16384)
-            throw Problem("账号请求内容过长",413);
+        if ((path.find("/api/account/")==0 || path.find("/api/community/")==0) && request.body.size()>16384)
+            throw Problem("请求内容过长",413);
         Json input = request.body.empty() ? Json::object() : Json::parse(request.body);
         require(input.is_object(), "请求格式有误");
         if (path == "/api/catalog") {
@@ -67,6 +67,8 @@ static void api(const Request& request, Response& response) {
             if (!token.empty()) setCookie(response,key,token,2592000);
             else if (action=="logout" || action=="password") setCookie(response,key,"",0);
             send(response,result);
+        } else if (path.find("/api/community/")==0) {
+            send(response,community(db,session,path.substr(15),input,request.method=="POST"));
         } else if (path == "/api/plan") {
             send(response, generate(db, input));
         } else if (path == "/api/assistant") {
@@ -111,12 +113,15 @@ int main() try {
     db.query("CREATE INDEX IF NOT EXISTS web_owners_by_owner ON web_owners(owner)");
     db.query("CREATE TABLE IF NOT EXISTS ai_usage (day TEXT PRIMARY KEY, calls INTEGER NOT NULL)");
     initAccounts(db);
+    initCommunity(db);
     Server server;
     server.set_payload_max_length(1024 * 1024);
     server.set_default_headers({{"X-Content-Type-Options","nosniff"},
         {"Content-Security-Policy","default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}});
     if (!server.set_mount_point("/", "web")) throw std::runtime_error("Missing web directory");
     server.Get("/api/(health|catalog|trips|account)", api);
+    server.Get("/api/community/(mine|queue)",api);
+    server.Post("/api/community/(submit|assess|review|withdraw)",api);
     server.Post("/api/account/(register|login|logout|profile|password|favorites)", api);
     server.Get("/api/trips/([0-9]{1,18})", api);
     server.Delete("/api/trips/([0-9]{1,18})", api);

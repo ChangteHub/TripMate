@@ -35,7 +35,7 @@
   header .create{padding:.55em}
 }
 .sign-in{min-height:calc(100dvh - var(--credit));display:flex;align-items:center;justify-content:space-between;gap:3vw;
-  background:linear-gradient(180deg,#063d626e,transparent 31%),linear-gradient(90deg,#00364f61,transparent 70%),url(/assets/train.webp) 56% center/cover;
+  background:linear-gradient(180deg,#063d626e,transparent 31%),linear-gradient(90deg,#00364f61,transparent 70%),url(/assets/train.webp?v=hd2) 56% center/cover;
   padding:clamp(82px,11vh,146px) 8vw 6vh 6vw}
 .sign-title{color:white;text-shadow:0 2px 16px #0b36554d;transform:translateY(-6vh)}
 .sign-title em,.profile em{margin:0;color:#ffeaa3;font-size:clamp(42px,5vw,105px)}
@@ -61,7 +61,7 @@
 .submit-sign{width:100%;margin:1.55em auto .9em;padding:.8em}
 .as-guest{display:block;text-align:center;color:var(--teal)}
 .profile{min-height:max(300px,39dvh);padding:10dvh 8vw 9dvh;background-position:50% 56%;justify-content:space-between}
-.banner.profile:before{background:linear-gradient(#04263c69,transparent 48%),linear-gradient(90deg,#0730478c,transparent 90%)}
+.banner.profile:before{background:linear-gradient(#04263c88,transparent 48%),linear-gradient(90deg,#0730478c,transparent 90%)}
 .identity{gap:1.5em;min-width:0}
 .identity>div:last-child{min-width:0}
 .portrait{width:2.16em;height:2.16em;display:grid;place-items:center;flex:none;border-radius:50%;font:700 clamp(42px,4vw,88px) var(--serif);

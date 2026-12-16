@@ -10,7 +10,7 @@ export const money = n => '¥ '+Number(n).toLocaleString('zh-CN',{maximumFractio
 export const place = id => state.places.find(p=>p.id===Number(id))
 export const photo = (key,small=false) => {
     const path=small ? String(key).replace(/^places\//,'places/small/') : key
-    return `/assets/${path}.webp`
+    return `/assets/${path}.webp?v=hd2`
 }
 export const today = () => new Date(Date.now()+28800000).toISOString().slice(0,10)
 export const addDays = (date,n) => new Date(Date.parse(date)+n*86400000).toISOString().slice(0,10)
@@ -85,7 +85,8 @@ export function heart(id) {
 export function cards(list,mode='') {
     return list.map(p=>`<article class="postcard ${mode}">
         <a href="#place/${p.id}">
-            <img class="cover" src="${photo(p.art,true)}" alt="${escape(p.label)}${p.illustration?' AI 示意图':'实景'}" loading="lazy">
+            <img class="cover" src="${photo(p.art)}" loading="lazy" decoding="async" fetchpriority="low"
+                style="background:center/cover url('${photo(p.art,true)}')" alt="${escape(p.label)}${p.illustration?' AI 示意图':'实景'}">
             <div class="caption">
                 <h3>${escape(p.label)}</h3>
                 ${mode==='inspo'?'':`<span>${icon('pin')}${escape(p.region)}</span>`}

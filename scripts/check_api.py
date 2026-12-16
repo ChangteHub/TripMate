@@ -51,6 +51,45 @@ def client():
     return call
 
 
+def check_community(call,admin,work):
+    public=client()
+    submit='community/submit'
+    queue='community/queue'
+    review='community/review'
+    assess='community/assess'
+    item=dict(province_id=23,city='绵阳市',description='涪江沿岸的城市，适合散步和参观文化场馆。',
+              source='https://www.mianyang.gov.cn/',spots=[dict(name='越王楼',summary='登楼可眺望江畔风光')])
+    public(submit,item,401)
+    call(queue,expected=403)
+    call(submit,dict(item,source='invalid'),400)
+    call(submit,dict(item,description='扫码领返现并转账以购买特价车票'),400)
+    with sqlite3.connect(work/'data/tripmate.db') as db:
+        db.execute("INSERT INTO web_admins SELECT id FROM web_users WHERE username='other'")
+    db.close()
+    assert admin('account')['user']['admin']==1
+    first=call(submit,item)
+    call(submit,item,409)
+    admin('community/withdraw',first,409)
+    call('community/withdraw',first)
+    second=call(submit,item)
+    admin(assess,second,503)
+    admin(review,dict(second,decision='rejected',note='请补充景区页面'))
+    assert call('community/mine')[0]['note']=='请补充景区页面'
+    assert not admin('community/mine')
+    pending=call(submit,item)
+    approve=dict(pending,decision='approved',verified=True)
+    call(review,approve,403)
+    admin(review,dict(approve,verified=False),400)
+    assert not any(d['city_name']=='绵阳市' for d in public('catalog')['destinations'])
+    result=admin(review,approve)
+    admin(review,approve,409)
+    call(submit,item,409)
+    dest=result['destination_id']
+    assert any(x['id']==dest for x in public('catalog')['destinations'])
+    assert public('plan',dict(trip,destination_id=dest))['itinerary_items'][0]['name']=='越王楼'
+    print('PASS submission access, withdrawal, duplicate check, rejection, manual confirmation and publication')
+
+
 def check_accounts(call,saved,work):
     path='trips/'+str(saved['id'])
     credentials=dict(username='Traveler',password=secrets.token_hex(12))
@@ -89,7 +128,9 @@ def check_accounts(call,saved,work):
         assert db.execute('SELECT count(*) FROM web_users').fetchone()[0]==2
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
     db.close()
-    print('PASS registration, guest transfer, login, favorites, account isolation, password rotation and logout')
+    call('account/login',dict(credentials,password=next_password))
+    check_community(call,other,work)
+    return other
 
 
 def check(work,provider):
@@ -140,7 +181,21 @@ def check(work,provider):
             assert not db.execute('PRAGMA foreign_key_check').fetchall()
         db.close()
         print('PASS restart and incremental import')
-        check_accounts(call,updated,work)
+        mod=check_accounts(call,updated,work)
+        print('PASS registration, guest transfer, login, favorites, account isolation, password rotation and logout')
+        p.terminate()
+        p.wait()
+        p=run_server(work,PORT,**dict(options,AI_DAILY_LIMIT='12'))
+        sample=dict(province_id=23,city='绵阳市',description='推荐在涪江边散步，参观当地博物馆。',source='https://www.mianyang.gov.cn/',
+                    spots=[dict(name='绵阳市博物馆',summary='可以了解本地历史文化')])
+        entry=mod('community/submit',sample)
+        Provider.reply=dict(risk='high',reason='测试拦截')
+        assert mod('community/assess',entry)['risk']=='high'
+        mod('community/assess',entry,400)
+        mod('community/review',dict(entry,decision='approved',verified=True),400)
+        mod('community/review',dict(entry,decision='rejected',note='测试退回'))
+        assert not any(a['name']=='绵阳市博物馆' for a in mod('catalog')['attractions'])
+        print('PASS AI high-risk block')
     finally:
         p.terminate()
         p.wait()
@@ -150,5 +205,7 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(('127.0.0.1',0),Provider) as provider:
         threading.Thread(target=provider.serve_forever,daemon=True).start()
         prepare(Path(folder))
-        check(Path(folder),provider)
-        provider.shutdown()
+        try:
+            check(Path(folder),provider)
+        finally:
+            provider.shutdown()

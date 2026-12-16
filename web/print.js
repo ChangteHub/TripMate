@@ -1,4 +1,4 @@
-import { escape as h, money, addDays, duration, place } from './ui.js?v=faac0ef1fc75'
+import { escape as h, money, addDays, duration, place } from './ui.js?v=2730dca49361'
 
 // Render from the draft so printing includes inactive tabs and unsaved edits.
 export function printable(t){

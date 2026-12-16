@@ -10,6 +10,9 @@ struct Session {
 };
 
 void initAccounts(Database&);
+void initCommunity(Database&);
+Json community(Database&,const Session&,const string&,const Json&,bool);
+Json assessCity(Database&,const Json&);
 string randomToken();
 Session readSession(Database&, const string& token);
 Json accountData(Database&, const Session&);

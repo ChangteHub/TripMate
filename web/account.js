@@ -1,4 +1,4 @@
-import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,modal,draftKey } from './ui.js?v=faac0ef1fc75'
+import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,modal,draftKey } from './ui.js?v=2730dca49361'
 
 export function guestFavorites(){
     try{
@@ -7,7 +7,7 @@ export function guestFavorites(){
     }catch{return []}
 }
 
-function changeSession(result,merge=false){
+function changeSession(result,merge=false,target='#me'){
     state.user=result?.user||null
     if(merge){
         localStorage.removeItem('favorites')
@@ -19,7 +19,7 @@ function changeSession(result,merge=false){
     }
     localStorage.setItem('tripmate-session',String(Date.now()))
     // Discard views and in-flight requests belonging to the previous identity.
-    history.replaceState(null,'','#me')
+    history.replaceState(null,'',target)
     location.reload()
 }
 
@@ -33,13 +33,15 @@ function field(label,name,placeholder,autocomplete,secret=false){
     </div>`
 }
 
-function signIn(register,trips){
+function signIn(register,trips,returnTo){
+    const next=['admin','submit','submissions'].includes(returnTo)?returnTo:''
+    const suffix=next?'/'+next:''
     const hasGuest=trips.length||state.favorites.length||sessionStorage.getItem('draft')
     app.innerHTML=`<section class="sign-in">
         <div class="sign-title"><em>Bon voyage ${flight}</em><h1>山海有约，随心出发</h1></div>
         <div class="sign-card">
-          <div class="sign-tabs"><a href="#me" class="${register?'':'active'}">登录</a>
-            <a href="#register" class="${register?'active':''}">注册</a></div>
+          <div class="sign-tabs"><a href="#me${suffix}" class="${register?'':'active'}">登录</a>
+            <a href="#register${suffix}" class="${register?'active':''}">注册</a></div>
           <p>${register?'创建账号，在不同设备上接着规划旅行。':'登录后，随时查看你的旅行和收藏。'}</p>
           <form id="sign-form">
             ${field('用户名','username','3–24 位字母、数字或下划线','username')}
@@ -80,7 +82,7 @@ function signIn(register,trips){
             const result=await api('account/'+(register?'register':'login'),{
                 username:values.username,password:values.password,merge,favorites:merge?state.favorites:[]
             })
-            changeSession(result,merge)
+            changeSession(result,merge,next?'#'+next:'#me')
         }catch(err){error.textContent=err.message;button.disabled=false}
     }
 }
@@ -102,6 +104,10 @@ function dashboard(trips){
       </div><div class="settings"><button id="password">${icon('lock')} 修改密码</button><button id="logout">退出登录</button></div>`,'profile')+
       `<section class="profile-wrap">
         <div class="stats">${stats.map(([n,label,href])=>`<a href="${href}"><b>${n}</b>${label}</a>`).join('')}</div>
+        <div class="account-places">
+            <a href="#submit">${icon('plus')} 添加旅游城市</a><a href="#submissions">我的投稿</a>
+            ${user.admin?`<a href="#admin">${icon('check')} 管理员面板</a>`:''}
+        </div>
         <div class="personal">
           <div><div class="between"><h2>我的旅行 <em>Journeys</em></h2><a class="link" href="#trips">全部 ${icon('arrow')}</a></div>
             <a class="next-trip" href="${upcoming?'#plan/'+upcoming.id:'#new'}">
@@ -147,5 +153,5 @@ export async function accountPage(page){
     const trips=await api('trips')
     if(hash!==location.hash)return
     if(state.user)dashboard(trips)
-    else signIn(page==='register',trips)
+    else signIn(page==='register',trips,hash.split('/')[1])
 }

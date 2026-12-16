@@ -1,4 +1,4 @@
-import { $,icon,modal,api,escape as h,photo,state,place,options,money,addDays,duration,today } from './ui.js?v=faac0ef1fc75'
+import { $,icon,modal,api,escape as h,photo,state,place,options,money,addDays,duration,today } from './ui.js?v=2730dca49361'
 
 const costTypes=['交通','住宿','餐饮','门票','当地交通','其他']
 const amountInput=(name,value='')=>`<input required name="${name}" type="number" step="0.01" min="0" max="100000000" value="${h(value)}">`
@@ -91,10 +91,19 @@ function estimate(t,render) {
 }
 
 function schedule(t,day) {
-    const days=Array.from({length:duration(t)},(_,i)=>`<button class="${i+1===day?'active':''}" data-day="${i+1}">Day ${i+1}
+    const count=duration(t)
+    const days=Array.from({length:count},(_,i)=>`<button class="${i+1===day?'active':''}" aria-pressed="${i+1===day}" data-day="${i+1}">Day ${i+1}
        <small>${addDays(t.start_date,i).slice(5).replace('-','.')}</small></button>`)
     const items=t.itinerary_items.filter(a=>a.day_number===day).sort((a,b)=>a.start_time.localeCompare(b.start_time))
-    return `<div class="between"><div class="days">${days.join('')}</div>${plus('添加活动')}</div>
+    return `<div class="day-heading between">
+        <label class="day-picker">${icon('calendar')}<select aria-label="跳转到旅行日期" data-jumpday>${options(Array.from({length:count},(_,i)=>
+            [i+1,`第 ${i+1} 天 · ${addDays(t.start_date,i)}`]),day)}</select></label>
+        ${plus('添加活动')}</div>
+      <div class="day-strip">
+        <button data-shift="-1" aria-label="向前翻日期">${icon('left')}</button>
+        <div class="days">${days.join('')}</div>
+        <button data-shift="1" aria-label="向后翻日期">${icon('right')}</button>
+      </div>
       <div class="timeline">${items.map(item=>{
         const p=place(item.attraction_id)
         return `<article class="activity"><time>${h(item.start_time)}<small>${h(item.end_time)}</small></time>
@@ -146,6 +155,7 @@ async function forecast(t,node) {
     } catch {node.textContent='天气查询失败，可查看季节参考。'}
 }
 
+let dateObserver
 export function planContent(t,tab,view,render,spent) {
     const nearby=state.attractions.filter(x=>x.destination_id===t.destination_id)
     const foods=state.local_foods.filter(x=>x.destination_id===t.destination_id)
@@ -167,9 +177,35 @@ export function planContent(t,tab,view,render,spent) {
     ]
     return {html:sections[tab](),bind(node){
         if(tab===2)forecast(t,$('#forecast',node))
+        dateObserver?.disconnect()
         const active=$('.days .active',node)
-        if(active)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft
+        if(active){
+            const strip=active.parentElement
+            const arrows=node.querySelectorAll('[data-shift]')
+            const update=()=>{
+                const end=strip.scrollWidth-strip.clientWidth
+                arrows[0].disabled=strip.scrollLeft<1
+                arrows[1].disabled=strip.scrollLeft>=end-1
+            }
+            strip.onscroll=update
+            const align=()=>{
+                const style=getComputedStyle(strip)
+                const gap=parseFloat(style.columnGap)
+                const count=Math.max(1,Math.floor((strip.clientWidth+gap)/(parseFloat(style.fontSize)*4.45+gap)))
+                strip.style.setProperty('--tile',Math.floor((strip.clientWidth-(count-1)*gap)/count)+'px')
+                const step=active.offsetWidth+gap
+                strip.dataset.step=String(step*count)
+                strip.scrollLeft=Math.max(0,active.offsetLeft-Math.floor(count/2)*step)
+                update()
+            }
+            align()
+            if(window.ResizeObserver){
+                dateObserver=new ResizeObserver(align)
+                dateObserver.observe(strip)
+            }
+        }
         node.onchange=e=>{
+            if(e.target.matches('[data-jumpday]')){view.day=Number(e.target.value);render();return}
             if(e.target.matches('[data-pack]')){
                 t.packing_items[e.target.dataset.pack].is_packed=Number(e.target.checked)
                 render(true)
@@ -179,6 +215,11 @@ export function planContent(t,tab,view,render,spent) {
             const btn=e.target.closest('button')
             if(!btn)return
             const d=btn.dataset
+            if(d.shift){
+                const strip=$('.days',node)
+                strip.scrollBy({left:Number(d.shift)*Number(strip.dataset.step),behavior:'smooth'})
+                return
+            }
             if(d.day){view.day=+d.day;render();return}
             if(d.addPlace){activity(t,view,render,undefined,place(d.addPlace));return}
             if('estimate' in d){estimate(t,render);return}

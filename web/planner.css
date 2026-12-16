@@ -91,12 +91,20 @@ progress::-webkit-progress-value{background:var(--teal);border-radius:1em}
 .plan+.wrap>.tabs{justify-content:space-between;gap:1em;min-height:7.6dvh;padding-inline:1.3vw}
 #plan-body .columns{margin-top:3.5dvh;grid-template-columns:minmax(0,1.95fr) minmax(310px,1fr)}
 .section{min-width:0}
-.days{display:flex;gap:.7em;min-width:0;position:relative;overflow:auto;scrollbar-width:thin}
-.days button{border:1px solid var(--line);border-radius:10px;padding:.45em 1.45em;white-space:nowrap;font-weight:bold;gap:.8em}
+.day-heading{gap:.4em;margin-bottom:.72em}
+.day-picker{display:flex;align-items:center;gap:.45em;color:var(--teal);font-weight:600;min-width:0}
+.day-picker select{max-width:100%;padding:.25em 0}
+.day-heading .link{flex:none}
+.day-strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.4em;align-items:center}
+.day-strip>button{height:2.8em;width:1.9em;color:var(--teal);background:#e8f1ed;border-radius:.65em}
+.day-strip>button:disabled{opacity:.38;cursor:default}
+.days{display:flex;gap:.5em;min-width:0;position:relative;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:0 0 var(--tile,5em);flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:.35em .2em;white-space:nowrap;font-weight:bold;gap:.1em;line-height:1.35;scroll-snap-align:start}
 .days .active{background:var(--teal);color:white}
 .days small{font-weight:400}
 .section .link{white-space:nowrap}
-.timeline{margin-top:4dvh}
+.timeline{margin-top:2dvh}
 .activity{display:flex;align-items:flex-start;position:relative;gap:2rem}
 .activity+.activity{margin-top:1.95dvh}
 .activity time{width:4.2em;flex-shrink:0;position:relative;font-weight:600;margin-top:.9em}
@@ -139,7 +147,7 @@ progress::-webkit-progress-value{background:var(--teal);border-radius:1em}
   .plan-title .flight{display:none}
   .entry{padding:.35em .8em}
   .activity{gap:.85em}
-  .days button{padding:.5em .75em}
+  .days button{padding:.5em .16em}
   .plan{flex-wrap:wrap}
   .activity-card{gap:.6rem;padding-right:.5rem}
   .activity-card h3{font-size:1.05rem}
@@ -240,7 +248,10 @@ progress::-webkit-progress-value{background:var(--teal);border-radius:1em}
   .activity-card button{font-size:.87em}
   .activity-card p{font-size:.82rem}
   .days button{font-size:.9em}
-  .days small{display:none}
+  .day-heading{font-size:.9rem}
+  .day-strip{gap:.22em}
+  .days button{padding:.4em .14em}
+  .day-strip>button{width:1.6em;height:3em}
   .group{padding:1rem}
   .journey-info{font-size:.88em;padding:1rem}
   .journey-info h2{font-size:1.5rem}

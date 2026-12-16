@@ -104,7 +104,8 @@ Session readSession(Database& db, const string& token) {
     Session session;
     if (token.empty()) return session;
     session.digest=digest(token);
-    auto users=db.query("SELECT id,username,nickname FROM web_users JOIN web_sessions ON user_id=id "
+    auto users=db.query("SELECT id,username,nickname,EXISTS(SELECT 1 FROM web_admins a WHERE a.user_id=web_users.id) AS admin "
+                        "FROM web_users JOIN web_sessions ON user_id=id "
                         "WHERE digest=? AND expires_at>unixepoch()",{session.digest});
     if (!users.empty()) session.user=users[0];
     return session;
