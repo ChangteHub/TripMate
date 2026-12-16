@@ -1,7 +1,7 @@
-import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,options,empty,tabs,modal,today,addDays,duration,money,draftKey } from './ui.js?v=2730dca49361'
-import { planContent } from './sections.js?v=172b37dae1c7'
-import { mountAssistant } from './assistant.js?v=51241f5a077f'
-import { printable } from './print.js?v=c36d1438cbb2'
+import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,options,empty,tabs,modal,today,addDays,duration,money,draftKey } from './ui.js?v=c3967e1b26ef'
+import { planContent } from './sections.js?v=b17fa835ca20'
+import { mountAssistant } from './assistant.js?v=d8eb181e178a'
+import { printable } from './print.js?v=b2a6e9fb8699'
 
 export const preview = () => JSON.parse(sessionStorage.getItem(draftKey())||'null')
 const saveDraft = trip => sessionStorage.setItem(draftKey(),JSON.stringify(trip))
@@ -20,7 +20,7 @@ function editPreferences(extra) {
 export function newTrip(selected,old) {
     const t=old||{}
     const destId=selected?.dest.id||t.destination_id||place(2301)?.id||state.destinations[0]?.id
-    const focus=selected?.destination_id?selected.id:t.focus
+    let focus=selected?.destination_id?selected.id:t.focus
     const start=t.start_date||addDays(today(),1)
     const choices=state.destinations.map(d=>[d.id,place(d.id).label])
     const mode=t.advice?.mode==='ai'&&state.ai?'ai':'local'
@@ -33,7 +33,7 @@ export function newTrip(selected,old) {
       <form id="create" class="panel">
         <div class="between"><h2>旅行信息</h2>
           <div class="mode">
-            ${state.ai?`<select aria-label="规划方式" name="mode">${options([['ai','Agnes AI 规划'],['local','本地规划']],old?mode:'ai')}</select>`:'<span>本地规划</span>'}
+            ${state.ai?`<select aria-label="规划方式" name="mode">${options([['ai','Agnes AI 规划'],['local','规则规划']],old?mode:'ai')}</select>`:'<span>规则规划</span>'}
             <button type="button" id="more" class="link">${icon('sort')} 更多偏好</button>
           </div>
         </div>
@@ -42,7 +42,14 @@ export function newTrip(selected,old) {
             ${field('出发地','pin',`<input name="departure" list="cities" placeholder="出发城市" maxlength="50" required value="${h(t.departure)}">`)}
             <datalist id="cities">${options(choices.map(([,name])=>[name,name]))}</datalist>
             <button id="swap" type="button" aria-label="交换出发地和目的地">${icon('swap')}</button>
-            ${field('目的地','pin',`<select name="destination_id" required>${options([...choices,['__add','＋ 添加旅游城市']],destId)}</select>`)}
+            <div class="entry destination-field">${icon('pin')}<span>
+              <label for="destination-search">目的地</label>
+              <input id="destination-search" role="combobox" aria-autocomplete="list" aria-controls="destinations" aria-expanded="false"
+                 autocomplete="off" placeholder="输入城市或景点" maxlength="60" required value="${h(place(destId)?.label)}">
+              <input type="hidden" name="destination_id" value="${destId}">
+              </span><button type="button" aria-label="展开目的地" id="show-cities">${icon('down')}</button>
+              <div id="destinations" role="listbox" aria-label="匹配的目的地" hidden></div>
+            </div>
           </div>
           ${field('出发日期','calendar',`<input type="date" name="start_date" required value="${start}">`)}
           ${field('返程日期','calendar',`<input type="date" name="end_date" min="${start}" required value="${t.end_date||addDays(start,2)}">`)}
@@ -58,7 +65,7 @@ export function newTrip(selected,old) {
         <h3>旅行节奏 <em>Travel Pace</em></h3>
         <div class="pace">${['轻松','适中','紧凑'].map((name,i)=>`<label><input type="radio" name="travel_pace" value="${name}" ${name===(t.travel_pace||'适中')?'checked':''}><span>${icon(['leaf','sort','star'][i])} ${name}</span></label>`).join('')}</div>
         <span id="focus"></span>
-        ${state.ai?'<small id="notice">AI 规划会将旅行需求发送至 Agnes，请勿填写个人敏感信息。</small>':''}
+        <small id="notice"></small>
         <div class="error" role="alert"></div>
         <div class="actions">${old?'<button value="keep" class="secondary">保留行程</button>':''}
           <button class="primary wide" value="generate">${icon('star')} ${old?'重新生成方案':'生成旅行方案'}</button>
@@ -66,29 +73,86 @@ export function newTrip(selected,old) {
       </form>`,'builder')
     const form=$('#create')
     const fields=form.elements
-    if(fields.mode){
-        fields.mode.onchange=()=>$('#notice').hidden=fields.mode.value!=='ai'
-        fields.mode.onchange()
-    }
+    const explain=()=>$('#notice').textContent=fields.mode?.value==='ai'?
+        'AI 规划会将旅行需求发送至 Agnes，请勿填写个人敏感信息。':
+        '规则规划按兴趣和节奏匹配已收录景点，每天最多 1～3 处，不调用 AI。'
+    if(fields.mode)fields.mode.onchange=explain
+    explain()
     const markFocus=()=>{
-        $('#focus').textContent=focus&&+fields.destination_id.value===destId&&place(focus)?'优先安排 '+place(focus).label:''
+        $('#focus').textContent=focus&&+fields.destination_id.value===place(focus)?.destination_id?'优先安排 '+place(focus).label:''
+    }
+    const search=$('#destination-search'),list=$('#destinations'),box=$('.destination-field')
+    const norm=s=>s.trim().toLowerCase().replace(/\s/g,'')
+    function find(text){
+        const q=norm(text)
+        if(!q)return state.places.filter(p=>!p.destination_id)
+        return state.places.map(p=>{
+            const keys=[p.label,p.name,...(p.destination_id?[]:[p.city,p.city_name])].filter(Boolean).map(norm)
+            const score=keys.includes(q)?0:keys.some(k=>k.startsWith(q))?1:keys.some(k=>k.includes(q))?2:
+                !p.destination_id&&norm(p.region).includes(q)?3:4
+            return {p,score}
+        }).filter(x=>x.score<4).sort((a,b)=>a.score-b.score||Number(!!a.p.destination_id)-Number(!!b.p.destination_id)).map(x=>x.p)
+    }
+    let matches=[],cursor=-1
+    function closeList(){
+        list.hidden=true
+        search.setAttribute('aria-expanded','false')
+        search.removeAttribute('aria-activedescendant')
+    }
+    function choose(p){
+        search.value=p.label
+        fields.destination_id.value=p.dest.id
+        focus=p.destination_id?p.id:null
+        markFocus()
+        closeList()
+        $('.error',form).textContent=''
+    }
+    function suggest(all=false){
+        matches=find(all?'':search.value)
+        cursor=-1
+        list.innerHTML=matches.map((p,i)=>`<button type="button" role="option" id="dest-${i}" data-index="${i}" tabindex="-1">
+            <strong>${h(p.label)}</strong><small>${h(p.region)}${p.destination_id?' · 景点':''}</small></button>`).join('')+
+            `<a href="#submit" class="link">${matches.length?'＋ 添加旅游城市':'未收录，点击推荐这个地方'}</a>`
+        list.hidden=false
+        list.scrollTop=0
+        search.setAttribute('aria-expanded','true')
+        search.removeAttribute('aria-activedescendant')
+    }
+    search.onfocus=()=>{search.select();suggest(!!fields.destination_id.value)}
+    search.oninput=()=>{fields.destination_id.value='';focus=null;markFocus();suggest()}
+    search.onclick=()=>{if(list.hidden)suggest(!!fields.destination_id.value)}
+    $('#show-cities').onclick=()=>{if(!list.hidden)closeList();else{search.focus();suggest(true)}}
+    list.onclick=e=>{
+        const row=e.target.closest('[data-index]')
+        if(row)choose(matches[+row.dataset.index])
+        else if(e.target.closest('a')&&!fields.destination_id.value)sessionStorage.setItem('suggest-city',search.value.trim().slice(0,30))
+    }
+    box.addEventListener('focusout',()=>setTimeout(()=>{if(!box.contains(document.activeElement))closeList()},120))
+    search.onkeydown=e=>{
+        if(e.isComposing)return
+        if(e.key==='Escape'){e.preventDefault();closeList();return}
+        if(['ArrowDown','ArrowUp'].includes(e.key)){
+            e.preventDefault()
+            if(list.hidden)suggest()
+            if(!matches.length)return
+            cursor=e.key==='ArrowDown'?(cursor+1)%matches.length:cursor<=0?matches.length-1:cursor-1
+            list.querySelectorAll('[role=option]').forEach((b,i)=>b.setAttribute('aria-selected',i===cursor))
+            search.setAttribute('aria-activedescendant','dest-'+cursor)
+            list.children[cursor].scrollIntoView({block:'nearest'})
+        }else if(e.key==='Enter'&&!list.hidden){
+            e.preventDefault()
+            if(matches.length)choose(matches[Math.max(cursor,0)])
+        }
     }
     markFocus()
     $('#more').onclick=()=>editPreferences(extra)
     $('#swap').onclick=()=>{
         const from=fields.departure.value.trim()
         if(!from){fields.departure.focus();return}
-        const target=state.destinations.find(d=>[d.city_name,d.name,place(d.id).label].includes(from))
+        const target=find(from).find(p=>!p.destination_id&&[p.city,p.city_name,p.name,p.label].map(norm).includes(norm(from)))
         if(!target){toast('当前出发城市尚未收录为目的地');return}
-        fields.departure.value=place(fields.destination_id.value).label
-        fields.destination_id.value=target.id
-        markFocus()
-    }
-    fields.destination_id.onchange=()=>{
-        if(fields.destination_id.value==='__add'){
-            fields.destination_id.value=destId
-            location.hash='submit'
-        }else markFocus()
+        fields.departure.value=search.value.trim()
+        choose(target)
     }
     fields.start_date.onchange=()=>{
         const start=fields.start_date.value
@@ -101,6 +165,15 @@ export function newTrip(selected,old) {
     }
     form.onsubmit=async e=>{
         e.preventDefault()
+        if(!fields.destination_id.value){
+            const found=find(search.value)
+            const exact=found.filter(p=>[p.label,p.name,...(p.destination_id?[]:[p.city,p.city_name])].map(norm).includes(norm(search.value)))
+            if(exact.length===1||found.length===1)choose(exact[0]||found[0])
+            else{
+                $('.error',form).textContent=found.length?'请从候选列表选择具体目的地':'这个地点尚未收录，可先添加旅游城市'
+                search.focus();suggest();return
+            }
+        }
         const data=new FormData(form)
         const request={...extra,...Object.fromEntries(data)}
         request.departure=request.departure.trim()
@@ -110,7 +183,7 @@ export function newTrip(selected,old) {
         request.preferences=data.getAll('pref').join(',')
         delete request.pref
         request.mode=request.mode||'local'
-        if(focus&&request.destination_id===destId)request.focus=focus
+        if(focus&&request.destination_id===place(focus)?.destination_id)request.focus=focus
         const days=duration(request)
         const error=$('.error',form)
         if(!request.departure||days<1||days>60) {
@@ -177,7 +250,7 @@ export async function myTrips() {
         const current=shown.filter(t=>t.status!=='已完成')
         $('#list').innerHTML=!shown.length?empty(trips.length?'没有找到匹配的旅行':'准备好下一次出发了吗？','#new','新建旅行'):
           current.map(t=>`<article class="journey">
-            <a href="#plan/${t.id}"><img src="${photo(t.destination_id===2301?'city':place(t.destination_id)?.art||'train')}" alt="${h(t.title)}"></a>
+            <a href="#plan/${t.id}"><img src="${photo(t.destination_id===2301?'city':place(t.destination_id)?.art||'train',true)}" alt="${h(t.title)}"></a>
             <div class="journey-info">
             <div class="between"><span class="link">●　${h(t.status)}</span><button aria-label="删除旅行" data-delete="${t.id}">${icon('trash')}</button></div>
             <h2>${h(t.title)}</h2>
@@ -186,7 +259,7 @@ export async function myTrips() {
                 <a class="primary" href="#plan/${t.id}">查看方案 ${icon('arrow')}</a></div>
             </div></article>`).join('')+(memories.length?`<h2>旅行足迹 <em>Memories</em></h2>
               <div class="memories">${memories.map(t=>`<article class="postcard">
-                <a href="#plan/${t.id}"><img class="cover" alt="" src="${photo(place(t.destination_id)?.art||'train')}">
+                <a href="#plan/${t.id}"><img class="cover" alt="" src="${photo(place(t.destination_id)?.art||'train',true)}">
                 <div class="caption"><h3>${h(t.title)}</h3></div></a>
                 <button class="love" aria-label="删除旅行" data-delete="${t.id}">${icon('trash')}</button></article>`).join('')}</div>`:'')
     }
@@ -267,7 +340,7 @@ export function showPlan(t) {
             <button data-jump="4">${icon('wallet')} 已支出 <b>${money(spent)} / ${t.budget==null?'未设预算':money(t.budget)}</b></button>
           </div><div class="season-wrap">
           ${state.ai?`<button id="ask" class="primary" aria-haspopup="dialog">${icon('star')} AI 旅行助手</button>`:''}
-          <button class="season" data-jump="2" style="--pic:url('${photo(dest.id===2301?'places/230104':dest.art)}')">
+          <button class="season" data-jump="2" style="--pic:url('${photo(dest.id===2301?'places/230104':dest.art,true)}')">
           <h3>季节参考</h3><p>${h(dest.best_seasons)}</p></button>
           </div></aside></div>`
         controls.bind($('.section',root))

@@ -10,7 +10,8 @@ a:hover{text-decoration:underline}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:14px}
 article{display:flex;align-items:center;gap:4%;padding:12px;background:white;border-radius:15px;border:1px solid #e6e8df;scroll-margin-top:16vh;overflow-wrap:anywhere}
 article:target{outline:2px solid #00696e;background:#eef8f6}
-article>a{flex:0 0 32%}
+article>button{flex:0 0 32%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:9px}
+article>button:disabled{cursor:wait}
 img{display:block;width:100%;aspect-ratio:1.32;height:auto;object-fit:cover;border-radius:9px;background:#dfede9}
 h2{font-size:16px}
 h2 a{color:inherit}

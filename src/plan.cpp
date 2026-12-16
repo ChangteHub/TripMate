@@ -26,6 +26,10 @@ Json Database::query(const string& sql, const Json& params) {
         else if (value.is_boolean()) rc = sqlite3_bind_int(raw,index,value.get<bool>());
         else if (value.is_number_integer()) rc = sqlite3_bind_int64(raw,index,value.get<long long>());
         else if (value.is_number()) rc = sqlite3_bind_double(raw,index,value.get<double>());
+        else if (value.is_binary()) {
+            const auto& blob=value.get_binary();
+            rc=sqlite3_bind_blob(raw,index,blob.data(),int(blob.size()),SQLITE_TRANSIENT);
+        }
         else {
             const auto& text = value.get_ref<const string&>();
             rc = sqlite3_bind_text(raw,index,text.data(),int(text.size()),SQLITE_TRANSIENT);
@@ -42,6 +46,11 @@ Json Database::query(const string& sql, const Json& params) {
             switch (sqlite3_column_type(raw,i)) {
                 case SQLITE_INTEGER: field = sqlite3_column_int64(raw,i); break;
                 case SQLITE_FLOAT: field = sqlite3_column_double(raw,i); break;
+                case SQLITE_BLOB: {
+                    auto data=static_cast<const unsigned char*>(sqlite3_column_blob(raw,i));
+                    field=Json::binary(std::vector<unsigned char>(data,data+sqlite3_column_bytes(raw,i)));
+                    break;
+                }
                 case SQLITE_TEXT: field = string(reinterpret_cast<const char*>(sqlite3_column_text(raw,i)),
                                                 sqlite3_column_bytes(raw,i)); break;
             }
@@ -61,6 +70,8 @@ Json Database::one(const string& sql, const Json& params) {
 
 Json catalog(Database& db) {
     Json data;
+    data["community_photos"]=db.query("SELECT s.destination_id,p.submission,p.slot FROM web_submission_photos p "
+        "JOIN web_submissions s ON s.id=p.submission WHERE s.status='approved' ORDER BY p.submission,p.slot");
     for (string table : {"provinces","destinations","attractions","travel_tips","local_foods"})
         data[table] = db.query("SELECT * FROM " + table + " ORDER BY id");
     return data;

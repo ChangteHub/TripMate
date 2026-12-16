@@ -8,7 +8,7 @@
 
 ## 1. 设计约定
 
-Web 版运行时在基础脚本的 12 张表之外追加 5 张表。初始化代码见 [server.cpp](../src/server.cpp) 和 [account.cpp](../src/account.cpp)。
+Web 版运行时在基础脚本的 12 张表之外追加 9 张表。初始化代码见 [server.cpp](../src/server.cpp)、[account.cpp](../src/account.cpp)、[community.cpp](../src/community.cpp) 和 [chat.cpp](../src/chat.cpp)。
 
 | 表名 | 用途 |
 |---|---|
@@ -17,6 +17,10 @@ Web 版运行时在基础脚本的 12 张表之外追加 5 张表。初始化代
 | web_users | 用户名忽略大小写唯一。保存昵称、注册时间、随机盐、迭代次数和密码派生值。 |
 | web_sessions | 登录令牌的 SHA-256 摘要作为主键，关联用户编号和过期时间，按过期时间建立索引。 |
 | web_favorites | 用户编号与地点编号联合唯一，按插入顺序展示。地点来自目的地或景点表。 |
+| web_admins | 管理员账号。 |
+| web_submissions | 城市与景点投稿、审核记录和发布状态。 |
+| web_submission_photos | 每份投稿最多三组 WebP 照片和缩略图。 |
+| web_chat_turns | 旅行计划对应的助手对话与建议状态。 |
 
 会话和收藏随用户删除而级联清理。合并访客数据时，旅行归属、收藏去重写入和会话创建处于同一事务中。
 
@@ -234,11 +238,12 @@ erDiagram
 
 ### 3.3 运行时扩展
 
-C++ 服务启动时补建旅行归属、AI 用量、用户、会话、收藏、管理员、城市投稿和助手对话共 8 张表。基础脚本可独立运行，生产库共 20 张应用表、25 个显式索引和 9 个触发器。
+C++ 服务启动时补建旅行归属、AI 用量、用户、会话、收藏、管理员、城市投稿、投稿照片和助手对话共 9 张表。基础脚本可独立运行，生产库共 21 张应用表、25 个显式索引和 9 个触发器。
 
 - `web_chat_turns` 通过 `trip_id` 外键关联旅行，按轮保存用户提问、答复、天数、活动建议、处理状态和创建时间。`chat_trip_turn(trip_id,id)` 索引支持按旅行分页。读取和写入都以 `web_owners` 检查当前归属。删除旅行时由 SQLite 级联删除对应对话。
 
 - `web_admins.user_id` 为主键，引用 `web_users.id`。权限绑定已核实的账号 ID。
+- `web_submission_photos` 以 (submission, slot) 为联合主键，slot 取 0–2。submission 外键引用 web_submissions(id)，级联删除。full 和 small 为 WebP 二进制数据。待审照片仅作者和管理员可访问，发布后公开，撤回或退回时删除照片。
 - `web_submissions` 以 `id` 为主键，保存作者、投稿 JSON、提交时间、状态、AI 风险与理由、审核人、审核时间、退回说明和发布后的目的地 ID。索引 `submission_owner` 和 `submission_state` 分别按作者、状态与编号检索。
 - 新投稿进入 `pending`，作者可撤回为 `withdrawn`，管理员可退回为 `rejected` 或核实后发布为 `approved`。重投产生新记录。发布事务内再次检查重名，写入目的地、景点并更新投稿状态。已有城市保留原资料。
 

@@ -11,6 +11,8 @@ struct Session {
 
 void initAccounts(Database&);
 void initCommunity(Database&);
+Json preparePhotos(const Json& input);
+string readPhoto(Database&,const Session&,long long submission,int slot,bool small,bool& published);
 Json community(Database&,const Session&,const string&,const Json&,bool);
 Json assessCity(Database&,const Json&);
 string randomToken();

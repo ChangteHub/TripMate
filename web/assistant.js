@@ -1,4 +1,4 @@
-import { $,app,api,escape as h,icon,addDays,duration,options,place,draftKey } from './ui.js?v=2730dca49361'
+import { $,app,api,escape as h,icon,addDays,duration,options,place,draftKey } from './ui.js?v=c3967e1b26ef'
 
 // Only send the fields needed to plan a day. No saved record IDs or expense details.
 function context(t) {

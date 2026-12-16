@@ -12,7 +12,7 @@ body:has(#assistant[open]){overflow:hidden}
   padding:0;border-radius:24px 0 0 24px;box-shadow:-10px 0 50px #082a3940;font-size:16px}
 #assistant[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #assistant::backdrop{background:#051d2e55;backdrop-filter:blur(2px)}
-.chat-cover{padding:1.2em 1.42em;color:white;background:linear-gradient(90deg,#052d49b8,#082c4218),url(/assets/train.webp?v=hd2) 80% center/cover}
+.chat-cover{padding:1.2em 1.42em;color:white;background:linear-gradient(90deg,#052d49b8,#082c4218),url(/assets/mobile/train.webp?v=1) 80% center/cover}
 .chat-cover .between span{color:#ffeab0;font-weight:600;letter-spacing:.05em}
 .chat-cover .between button{width:2em;height:2em;border-radius:50%;background:#03384766}
 .chat-cover h2{font-size:2em;margin:.36em 0 .5em}

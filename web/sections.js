@@ -1,4 +1,4 @@
-import { $,icon,modal,api,escape as h,photo,state,place,options,money,addDays,duration,today } from './ui.js?v=2730dca49361'
+import { $,icon,modal,api,escape as h,photo,state,place,options,money,addDays,duration,today } from './ui.js?v=c3967e1b26ef'
 
 const costTypes=['交通','住宿','餐饮','门票','当地交通','其他']
 const amountInput=(name,value='')=>`<input required name="${name}" type="number" step="0.01" min="0" max="100000000" value="${h(value)}">`
@@ -170,7 +170,7 @@ export function planContent(t,tab,view,render,spent) {
             box('住宿建议',t.advice.hotel)+nearby.filter(a=>a.transport_info).map(a=>box(a.name,a.transport_info)).join(''),
         ()=>checklist(t),
         ()=>budget(t,spent),
-        ()=>box(`${t.advice.mode==='ai'?'AI 规划':'本地规划'} · ${t.departure}出发 · ${t.travel_pace}节奏`,t.advice.summary)+
+        ()=>box(`${t.advice.mode==='ai'?'AI 规划':'规则规划'} · ${t.departure}出发 · ${t.travel_pace}节奏`,t.advice.summary)+
             box('出行提醒',t.advice.tips)+box('备用方案',t.advice.alternative)+
             tips.map(x=>box(x.category,x.content)).join('')+
             '<h2>当地美食</h2>'+foods.map(x=>box(x.name,x.description)).join('')

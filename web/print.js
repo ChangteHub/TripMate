@@ -1,4 +1,4 @@
-import { escape as h, money, addDays, duration, place } from './ui.js?v=2730dca49361'
+import { escape as h, money, addDays, duration, place } from './ui.js?v=c3967e1b26ef'
 
 // Render from the draft so printing includes inactive tabs and unsaved edits.
 export function printable(t){
@@ -12,7 +12,7 @@ export function printable(t){
     }).join('')
     const table=(head,rows)=>`<table><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead>
         <tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${h(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
-    return `<b>TripMate　/　${t.advice.mode==='ai'?'AI 规划':'本地规划'} · ${h(t.status)}</b>
+    return `<b>TripMate　/　${t.advice.mode==='ai'?'AI 规划':'规则规划'} · ${h(t.status)}</b>
         <h1>${h(t.title)}</h1>
         <p>${h(t.departure)} → ${h(dest.label)}　${h(t.start_date)} 至 ${h(t.end_date)}　${t.people_count} 人　${h(t.travel_pace)}</p>
         <p>${h(t.advice.summary)}</p>

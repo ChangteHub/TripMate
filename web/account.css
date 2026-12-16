@@ -35,7 +35,7 @@
   header .create{padding:.55em}
 }
 .sign-in{min-height:calc(100dvh - var(--credit));display:flex;align-items:center;justify-content:space-between;gap:3vw;
-  background:linear-gradient(180deg,#063d626e,transparent 31%),linear-gradient(90deg,#00364f61,transparent 70%),url(/assets/train.webp?v=hd2) 56% center/cover;
+  background:linear-gradient(180deg,#063d626e,transparent 31%),linear-gradient(90deg,#00364f61,transparent 70%),var(--sign-img,url(/assets/train.webp?v=hd2)) 56% center/cover;
   padding:clamp(82px,11vh,146px) 8vw 6vh 6vw}
 .sign-title{color:white;text-shadow:0 2px 16px #0b36554d;transform:translateY(-6vh)}
 .sign-title em,.profile em{margin:0;color:#ffeaa3;font-size:clamp(42px,5vw,105px)}
@@ -143,3 +143,5 @@
   .credential input{padding:.5em 0}
   .submit-sign{margin:.8em 0 .4em}
 }
+
+@media(max-width:900px){.sign-in{--sign-img:url(/assets/mobile/train.webp?v=1)}}

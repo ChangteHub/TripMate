@@ -9,9 +9,12 @@ export const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({
 export const money = n => '¥ '+Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2})
 export const place = id => state.places.find(p=>p.id===Number(id))
 export const photo = (key,small=false) => {
-    const path=small ? String(key).replace(/^places\//,'places/small/') : key
+    if(key.startsWith('community/'))return `/media/${key.slice(10)}/${small?'small':'full'}.webp`
+    const path=small?'places/small/'+key.replace(/^places\//,''):key
     return `/assets/${path}.webp?v=hd2`
 }
+export const bannerPhoto=key=>!key.includes('/')&&matchMedia('(max-width: 900px)').matches?
+    `/assets/mobile/${key}.webp?v=1`:photo(key)
 export const today = () => new Date(Date.now()+28800000).toISOString().slice(0,10)
 export const addDays = (date,n) => new Date(Date.parse(date)+n*86400000).toISOString().slice(0,10)
 export const duration = t => Math.round((Date.parse(t.end_date)-Date.parse(t.start_date))/86400000)+1
@@ -19,6 +22,7 @@ export const options = (items,selected) => items.map(([value,label]) =>
     `<option value="${escape(value)}" ${String(selected)===String(value)?'selected':''}>${escape(label)}</option>`).join('')
 
 const lines = {
+    down:'M6 9L12 15L18 9',
     eye:'M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
     lock:'M6 10H18Q20 10 20 12V19Q20 21 18 21H6Q4 21 4 19V12Q4 10 6 10ZM7 10V7A5 5 0 0 1 17 7V10M12 14V17',
     plane:'M1 10 23 3 16.5 21 10 15.5 7.5 20 6 13Z M6 13 23 3 10 15.5',
@@ -85,8 +89,10 @@ export function heart(id) {
 export function cards(list,mode='') {
     return list.map(p=>`<article class="postcard ${mode}">
         <a href="#place/${p.id}">
-            <img class="cover" src="${photo(p.art)}" loading="lazy" decoding="async" fetchpriority="low"
-                style="background:center/cover url('${photo(p.art,true)}')" alt="${escape(p.label)}${p.illustration?' AI 示意图':'实景'}">
+            <img class="cover" src="${photo(p.art,true)}" loading="lazy" decoding="async"
+                srcset="${photo(p.art,true)} 640w, ${photo(p.art)} 1920w"
+                sizes="(max-width:600px) 46vw, ${mode==='result'?'31vw':'23vw'}"
+                alt="${escape(p.label)}${p.illustration?' AI 示意图':'实景'}">
             <div class="caption">
                 <h3>${escape(p.label)}</h3>
                 ${mode==='inspo'?'':`<span>${icon('pin')}${escape(p.region)}</span>`}
@@ -97,7 +103,7 @@ export function cards(list,mode='') {
 }
 
 export function banner(art,content,classes='') {
-    return `<section class="banner ${classes}" style="--pic:url('${photo(art)}')">${content}</section>`
+    return `<section class="banner ${classes}" style="--pic:url('${bannerPhoto(art)}')">${content}</section>`
 }
 
 export function tabs(names,current,attr='tab') {

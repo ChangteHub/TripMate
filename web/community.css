@@ -24,6 +24,18 @@
 .contribution :is(input:not([type=checkbox]),textarea,select){font-weight:400;min-width:0;width:100%;color:var(--ink);border:1px solid #d6dddb;border-radius:.72em;padding:.68em .84em;background:white;line-height:1.55}
 #propose .primary{justify-self:end;min-width:12em}
 .contribution .error:empty{display:none}
+.photo-input [hidden]{display:none!important}
+.photo-input small,#count{font:400 .86rem/1.5 sans-serif;color:var(--muted)}
+.file-error{color:#a43b30}
+#picks,.submitted-images{display:flex;flex-wrap:wrap;gap:.65em;margin:.65rem 0}
+#picks>*,.submitted-images button{width:clamp(74px,23vw,148px);aspect-ratio:1.38;position:relative;border-radius:.8em;overflow:hidden}
+#picks img,.submitted-images img{position:absolute;inset:0;height:100%}
+#picks div button{position:absolute;right:5px;top:5px;width:1.8rem;height:1.8rem;background:#092a30c9;color:white;border-radius:50%}
+#pick{color:var(--teal);border:1px dashed #5b9892;background:#eef7f2;font-size:.88em;flex-direction:column;gap:.25em}
+#pick .ico{font-size:1.6em}
+#rights{display:flex;align-items:center;font-size:.9em;font-weight:400;gap:.6em;margin-top:.5em}
+.submitted-images button{cursor:zoom-in}
+.contribution input[type=checkbox]{flex-shrink:0}
 #queue{margin-top:1em}
 .submission{overflow-wrap:anywhere;min-width:0}
 .submission strong{color:var(--teal);font-size:.85em}

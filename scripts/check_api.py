@@ -1,5 +1,6 @@
 """离线回归测试。使用临时数据库和本地模拟接口，不会调用真实模型。"""
 import json
+import base64
 import sqlite3
 import secrets
 import tempfile
@@ -45,7 +46,8 @@ class Provider(BaseHTTPRequestHandler):
 def client():
     op=build_opener(HTTPCookieProcessor(CookieJar()))
     def call(path,data=None,expected=200):
-        request=Request(BASE+path,None if data is None else json.dumps(data).encode(),
+        url=BASE.removesuffix('api/')+path if path.startswith('media/') else BASE+path
+        request=Request(url,None if data is None else json.dumps(data).encode(),
                         {'Content-Type':'application/json','X-TripMate':'1'})
         try:
             response=op.open(request,timeout=6)
@@ -54,6 +56,9 @@ def client():
         with response:
             raw=response.read()
             assert response.status==expected,(response.status,expected,raw[:200])
+            if response.headers.get_content_type()=='image/webp':
+                assert raw[:4]==b'RIFF' and raw[8:12]==b'WEBP'
+                return raw,response.headers['Cache-Control']
             return json.loads(raw) if expected!=413 else None
     return call
 
@@ -74,27 +79,43 @@ def check_community(call,admin,work):
         db.execute("INSERT INTO web_admins SELECT id FROM web_users WHERE username='other'")
     db.close()
     assert admin('account')['user']['admin']==1
-    first=call(submit,item)
+    encoded=base64.b64encode((work/'web/assets/places/small/2201.webp').read_bytes()).decode()
+    illustrated=dict(item,photos=[encoded],rights=True)
+    call(submit,dict(illustrated,rights=False),400)
+    call(submit,dict(illustrated,photos=[encoded]*4),400)
+    call(submit,dict(illustrated,photos=['a'*48]),400)
+    first=call(submit,illustrated)
+    def image(row):return f"media/{row['id']}/0/full.webp"
+    assert 'no-store' in call(image(first))[1] and admin(image(first))[0]
+    public(image(first),expected=404)
     call(submit,item,409)
     admin('community/withdraw',first,409)
     call('community/withdraw',first)
-    second=call(submit,item)
+    call(image(first),expected=404)
+    second=call(submit,illustrated)
     admin(assess,second,503)
     admin(review,dict(second,decision='rejected',note='请补充景区页面'))
+    admin(image(second),expected=404)
     assert call('community/mine')[0]['note']=='请补充景区页面'
     assert not admin('community/mine')
-    pending=call(submit,item)
+    pending=call(submit,illustrated)
     approve=dict(pending,decision='approved',verified=True)
     call(review,approve,403)
     admin(review,dict(approve,verified=False),400)
+    admin(review,approve,400)
+    approve['photos_verified']=True
     assert not any(d['city_name']=='绵阳市' for d in public('catalog')['destinations'])
     result=admin(review,approve)
     admin(review,approve,409)
     call(submit,item,409)
     dest=result['destination_id']
+    assert public('catalog')['community_photos']==[dict(destination_id=dest,submission=pending['id'],slot=0)]
+    assert 'public' in public(image(pending))[1]
+    assert public(image(pending).replace('full','small'))[0]
     assert any(x['id']==dest for x in public('catalog')['destinations'])
     assert public('plan',dict(trip,destination_id=dest))['itinerary_items'][0]['name']=='越王楼'
     print('PASS submission access, withdrawal, duplicate check, rejection, manual confirmation and publication')
+    print('PASS image validation, authorization, cleanup, visual review and public gallery')
 
 
 def check_accounts(call,saved,work):

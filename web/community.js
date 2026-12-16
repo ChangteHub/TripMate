@@ -1,5 +1,7 @@
-import { $,app,api,state,escape as h,icon,banner,empty,options,toast } from './ui.js?v=2730dca49361'
+import { $,app,api,state,escape as h,icon,banner,empty,options,toast } from './ui.js?v=c3967e1b26ef'
 
+import { openPhoto } from './lightbox.js?v=bad3b3169a5c'
+import { mountUpload } from './upload.js?v=49815730ffae'
 const labels={pending:'待审核',approved:'已发布',rejected:'已退回',withdrawn:'已撤回'}
 const riskText={high:'高风险',uncertain:'待核实',low:'低风险'}
 function head(title){
@@ -7,7 +9,8 @@ function head(title){
 }
 
 function editor(prefill){
-    const input=prefill||{}
+    const input=prefill||{city:sessionStorage.getItem('suggest-city')}
+    sessionStorage.removeItem('suggest-city')
     app.innerHTML=head('添加旅游城市')+`<section class="contribution wrap">
         <div class="between"><h2>推荐一个地方</h2><a class="link" href="#submissions">我的投稿 ${icon('arrow')}</a></div>
         <p>请提供可查证的真实资料。已有城市只补充新景点，原介绍会保留。通过审核后，所有人都可以搜索和规划行程。</p>
@@ -24,6 +27,7 @@ function editor(prefill){
           <p class="error" role="alert"></p><button class="primary">提交审核 ${icon('arrow')}</button>
         </form></section>`
     const form=$('#propose'),spots=$('#spots')
+    const collect=mountUpload(form)
     function addSpot(spot={}){
         const row=document.createElement('div')
         row.className='spot'
@@ -41,12 +45,19 @@ function editor(prefill){
         const button=$('.primary',form)
         const fields=Object.fromEntries(new FormData(form))
         button.disabled=true
+        const label=button.innerHTML
+        form.inert=true
+        $('.error',form).textContent=''
         try{
-            await api('community/submit',{province_id:+fields.province_id,city:fields.city.trim(),
+            const photos=await collect(button)
+            if(!form.isConnected)return
+            button.textContent='正在提交…'
+            await api('community/submit',{photos,rights:!!fields.rights,province_id:+fields.province_id,city:fields.city.trim(),
                 description:fields.description.trim().replace(/[\r\n]+/g,' '),source:fields.source.trim(),
                 spots:[...spots.children].map(el=>({name:el.children[0].value.trim(),summary:el.children[1].value.trim()}))})
-            location.hash='submissions'
-        }catch(err){$('.error',form).textContent=err.message;button.disabled=false}
+            if(form.isConnected)location.hash='submissions'
+        }catch(err){$('.error',form).textContent=err.message}
+        finally{form.inert=false;button.disabled=false;button.innerHTML=label}
     }
 }
 
@@ -58,12 +69,16 @@ function card(row,admin){
       <small>${admin?'@'+h(row.username)+' · ':''}${h(row.created_at)}</small>
       <p>${h(c.description)}</p>
       <ul>${c.spots.map(s=>`<li><b>${h(s.name)}</b>　${h(s.summary)}</li>`).join('')}</ul>
+      ${row.photo_count?`<div class="submitted-images">${Array.from({length:row.photo_count},(_,i)=>
+          `<button type="button" data-full="/media/${row.id}/${i}/full.webp">
+             <img loading="lazy" src="/media/${row.id}/${i}/small.webp" alt="${h(c.city)}实拍 ${i+1}"></button>`).join('')}</div>`:''}
       <p class="evidence">资料来源　${h(c.source)}</p>
       ${row.note?`<p class="verdict">退回原因　${h(row.note)}</p>`:''}
       ${row.destination_id?`<a class="link" href="#place/${row.destination_id}">查看目的地 ${icon('arrow')}</a>`:''}
       ${admin&&row.ai_risk?`<p class="verdict">AI · ${riskText[row.ai_risk]}　${h(row.ai_reason)}</p>`:''}
       ${admin&&pending?`<div class="review-actions">
         <label><input type="checkbox"> 我已核实来源、地名和景点信息，确认内容适宜公开且无误导</label>
+        ${row.photo_count?'<label><input type="checkbox" data-review-photos>我已逐张核实照片内容、拍摄地点和使用授权。AI 辅审仅检查文字。</label>':''}
         <input type="text" maxlength="180" aria-label="退回原因" placeholder="退回时请说明原因，便于投稿人修改">
         <div class="actions">
         ${state.ai&&row.ai_risk!=='high'?`<button class="secondary" data-act="assess">${icon('star')} AI 辅审</button>`:''}
@@ -107,12 +122,15 @@ export async function community(page,id,refresh){
     render()
     $('.review-filter').onclick=e=>{if(e.target.dataset.filter){filter=e.target.dataset.filter;render()}}
     queue.onclick=async e=>{
+        const photo=e.target.closest('[data-full]')
+        if(photo){openPhoto(photo.dataset.full,$('img',photo).alt);return}
         const btn=e.target.closest('[data-act]')
         if(!btn)return
         const node=btn.closest('article'),id=+node.dataset.row
         const action=btn.dataset.act
         const buttons=node.querySelectorAll('button')
-        const values={id,decision:action,verified:!!$('input[type=checkbox]',node)?.checked,note:$('input[type=text]',node)?.value.trim()}
+        const values={id,decision:action,verified:!!$('input[type=checkbox]',node)?.checked,
+            photos_verified:!!$('[data-review-photos]',node)?.checked,note:$('input[type=text]',node)?.value.trim()}
         buttons.forEach(b=>b.disabled=true)
         const before=btn.innerHTML
         btn.textContent=action==='assess'?'正在辅审…':'处理中…'

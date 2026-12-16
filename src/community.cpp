@@ -1,5 +1,6 @@
 #include "account.h"
 #include <algorithm>
+#include <map>
 #include <regex>
 #include <set>
 
@@ -15,6 +16,10 @@ void initCommunity(Database& db) {
       reviewed_at TEXT,note TEXT,destination_id INTEGER REFERENCES destinations(id)))");
     db.query("CREATE INDEX IF NOT EXISTS submission_owner ON web_submissions(author,id)");
     db.query("CREATE INDEX IF NOT EXISTS submission_state ON web_submissions(status,id)");
+    db.query("CREATE TABLE IF NOT EXISTS web_submission_photos("
+             "submission INTEGER NOT NULL REFERENCES web_submissions(id) ON DELETE CASCADE,"
+             "slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 2),full BLOB NOT NULL,small BLOB NOT NULL,"
+             "PRIMARY KEY(submission,slot)) WITHOUT ROWID");
 }
 
 namespace {
@@ -109,11 +114,22 @@ Json community(Database& db,const Session& session,const string& action,const Js
             db.query("SELECT id,content,status,note,created_at,reviewed_at,destination_id FROM web_submissions WHERE author=? ORDER BY id DESC",{uid}):
             db.query("SELECT s.*,u.username FROM web_submissions s JOIN web_users u ON s.author=u.id "
                      "ORDER BY (s.status='pending') DESC,s.id DESC");
-        for(auto& row:rows)row["content"]=Json::parse(row.at("content").get<string>());
+        auto counts=db.query("SELECT submission,count(*) AS n FROM web_submission_photos GROUP BY submission");
+        std::map<long long,int> photos;
+        for(auto& r:counts)photos[r.at("submission").get<long long>()]=r.at("n");
+        for(auto& row:rows){
+            row["content"]=Json::parse(row.at("content").get<string>());
+            row["photo_count"]=photos[row.at("id").get<long long>()];
+        }
         return rows;
     }
     if(action=="submit"){
         auto data=validateSubmission(db,input);
+        if(input.contains("photos")&&!input.at("photos").empty()){
+            if(db.one("SELECT count(*) AS n FROM web_submissions WHERE author=? AND status='pending'",{uid}).at("n")>=10)
+                throw Problem("你已有 10 条待审投稿，请等审核完成后继续",429);
+        }
+        auto photos=preparePhotos(input);
         db.query("BEGIN IMMEDIATE");
         matchingCity(db,data);
         if(db.one("SELECT count(*) AS n FROM web_submissions WHERE author=? AND status='pending'",{uid}).at("n")>=10)
@@ -122,14 +138,20 @@ Json community(Database& db,const Session& session,const string& action,const Js
             throw Problem("相同资料正在审核，请勿重复提交",409);
         db.query("INSERT INTO web_submissions(author,content) VALUES(?,?)",{uid,data.dump()});
         auto id=db.lastId();
+        int slot=0;
+        for(auto& photo:photos)db.query("INSERT INTO web_submission_photos VALUES(?,?,?,?)",
+            {id,slot++,photo["full"],photo["small"]});
         db.query("COMMIT");
         return {{"id",id},{"status","pending"}};
     }
     const auto id=input.at("id");
     require(id.is_number_integer() && id>0,"投稿编号错误");
     if(action=="withdraw"){
+        db.query("BEGIN IMMEDIATE");
         db.query("UPDATE web_submissions SET status='withdrawn' WHERE id=? AND author=? AND status='pending'",{id,uid});
         if(!db.changed())throw Problem("仅能撤回自己待审核的投稿",409);
+        db.query("DELETE FROM web_submission_photos WHERE submission=?",{id});
+        db.query("COMMIT");
         return {{"ok",true}};
     }
     if(action=="review")db.query("BEGIN IMMEDIATE");
@@ -150,9 +172,14 @@ Json community(Database& db,const Session& session,const string& action,const Js
     string note;
     if(decision=="approved"){
         require(input.value("verified",false),"请人工核验来源、真实性和内容合规性");
+        if(!db.query("SELECT 1 FROM web_submission_photos WHERE submission=?",{id}).empty())
+            require(input.value("photos_verified",false),"请逐张核实照片内容、地点及使用授权");
         require(row.at("ai_risk")!="high","高风险投稿不能发布，请退回修改");
         destination=publish(db,validateSubmission(db,data));
-    }else note=textField(input,"note",2,180);
+    }else{
+        note=textField(input,"note",2,180);
+        db.query("DELETE FROM web_submission_photos WHERE submission=?",{id});
+    }
     db.query("UPDATE web_submissions SET reviewer=?,status=?,note=?,destination_id=?,reviewed_at=datetime('now','+8 hours') WHERE id=?",
              {uid,decision,note,destination,id});
     db.query("COMMIT");

@@ -40,7 +40,7 @@ static Json fetch(const string& url, const Json& request = nullptr) {
     curl_slist_free_all(list);
     long status = 0;
     curl_easy_getinfo(handle,CURLINFO_RESPONSE_CODE,&status);
-    if (!request.is_null() && result==CURLE_OPERATION_TIMEDOUT) throw Problem("AI 请求超时，请重试或切换到本地规划",504);
+    if (!request.is_null() && result==CURLE_OPERATION_TIMEDOUT) throw Problem("AI 请求超时，请重试或切换到规则规划",504);
     if (!request.is_null() && status==429) throw Problem("AI 请求较多，请稍后再试",429);
     if (result != CURLE_OK || status != 200) throw Problem("外部服务连接失败或限额已用完",502);
     return Json::parse(buffer);
@@ -160,13 +160,13 @@ static Json localPlan(const Json& request, int days, Json places) {
 
 // Reserve a call atomically before contacting Agnes, without storing prompt content.
 Json completion(Database& db, const string& prompt, const Json& context, int tokens) {
-    if (!aiEnabled()) throw Problem("AI 尚未启用，请使用本地规划",503);
+    if (!aiEnabled()) throw Problem("AI 尚未启用，请使用规则规划",503);
     string data=context.dump();
     require(data.size()<=48000,"行程信息过长，请精简后再试");
     db.query("INSERT INTO ai_usage VALUES(date('now','+8 hours'),1) "
              "ON CONFLICT(day) DO UPDATE SET calls=calls+1 WHERE calls<?",
              {std::max(1,std::stoi(env("AI_DAILY_LIMIT","200")))});
-    if(!db.changed()) throw Problem("今日 AI 调用已达上限，可使用本地规划",429);
+    if(!db.changed()) throw Problem("今日 AI 调用已达上限，可使用规则规划",429);
     Json payload={{"model",env("AI_MODEL")},{"max_tokens",tokens},{"stream",false},{"temperature",0.25},
         {"messages",Json::array({{{"role","system"},{"content",prompt}},{{"role","user"},{"content",data}}})}};
     if(env("AI_MODEL")=="agnes-3.0-flash") payload["chat_template_kwargs"]={{"enable_thinking",false}};
@@ -240,7 +240,7 @@ Json generate(Database& db, const Json& request) {
                          "FROM attractions WHERE destination_id=? ORDER BY id",{request["destination_id"]});
     Json plan;
     if (request.value("mode","local")=="ai") {
-        if (!aiEnabled()) throw Problem("服务端还未配置 AI，请使用本地规划",503);
+        if (!aiEnabled()) throw Problem("服务端还未配置 AI，请使用规则规划",503);
         Json context=tripContext(db,request);
         context["places"]=places;
         context["tips"]=db.query("SELECT content FROM travel_tips WHERE destination_id=?",{request["destination_id"]});
@@ -269,7 +269,7 @@ Json generate(Database& db, const Json& request) {
             validatePlan(db,plan,days,true);
             removeRepeatVisits(plan);
         } catch (const Json::exception&) {
-            throw Problem("AI 返回格式不完整，请重试或切换到本地规划",502);
+            throw Problem("AI 返回格式不完整，请重试或切换到规则规划",502);
         }
     } else {
         plan=localPlan(request,days,places);

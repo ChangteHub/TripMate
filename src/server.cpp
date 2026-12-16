@@ -44,13 +44,22 @@ static void api(const Request& request, Response& response) {
             send(response,{{"error","登录状态已变更，请重新打开页面"},{"accountChanged",true}},401);
             return;
         }
+        if(path.find("/media/")==0){
+            bool published=false;
+            auto bytes=readPhoto(db,session,std::stoll(request.matches[1].str()),std::stoi(request.matches[2].str()),
+                                 request.matches[3].str()=="small",published);
+            response.set_header("Cache-Control",published?"public, max-age=2592000, immutable":"private, no-store");
+            response.set_content(std::move(bytes),"image/webp");
+            return;
+        }
         string guest=cookieToken(request,"tripmate");
         if (guest.empty()) {
             guest=randomToken();
             setCookie(response,"tripmate",guest,31536000);
         }
         string owner=session.owner(guest);
-        if ((path.find("/api/account/")==0 || path.find("/api/community/")==0) && request.body.size()>16384)
+        if (path=="/api/community/submit" && session.user.is_null())throw Problem("请先登录",401);
+        if ((path.find("/api/account/")==0 || (path.find("/api/community/")==0 && path!="/api/community/submit")) && request.body.size()>16384)
             throw Problem("请求内容过长",413);
         Json input = request.body.empty() ? Json::object() : Json::parse(request.body);
         require(input.is_object(), "请求格式有误");
@@ -124,9 +133,14 @@ int main() try {
     Server server;
     server.set_payload_max_length(1024 * 1024);
     server.set_default_headers({{"X-Content-Type-Options","nosniff"},
-        {"Content-Security-Policy","default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}});
+        {"Content-Security-Policy","default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}});
+    server.set_file_request_handler([](const Request& req,Response& res){
+        if(req.path.find("/assets/")==0 && req.has_param("v"))
+            res.set_header("Cache-Control","public, max-age=2592000, immutable");
+    });
     if (!server.set_mount_point("/", "web")) throw std::runtime_error("Missing web directory");
     server.Get("/api/(health|catalog|trips|account)", api);
+    server.Get(R"(/media/([0-9]{1,18})/([0-2])/(full|small)\.webp)",api);
     server.Get("/api/community/(mine|queue)",api);
     server.Post("/api/community/(submit|assess|review|withdraw)",api);
     server.Post("/api/account/(register|login|logout|profile|password|favorites)", api);

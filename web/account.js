@@ -1,4 +1,4 @@
-import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,modal,draftKey } from './ui.js?v=2730dca49361'
+import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,modal,draftKey } from './ui.js?v=c3967e1b26ef'
 
 export function guestFavorites(){
     try{
@@ -111,7 +111,7 @@ function dashboard(trips){
         <div class="personal">
           <div><div class="between"><h2>我的旅行 <em>Journeys</em></h2><a class="link" href="#trips">全部 ${icon('arrow')}</a></div>
             <a class="next-trip" href="${upcoming?'#plan/'+upcoming.id:'#new'}">
-                <img src="${photo(art||'train')}" alt="">
+                <img src="${photo(art||'train',true)}" alt="">
                 <div><span>${upcoming?h(upcoming.status):'下一站'}</span>
                 <h3>${upcoming?h(upcoming.title):'开启第一次旅行'}</h3>
                 <div>${upcoming?icon('calendar')+' '+upcoming.start_date+' — '+upcoming.end_date:icon('plus')+' 新建旅行'}</div></div>
@@ -120,7 +120,7 @@ function dashboard(trips){
           <div><div class="between"><h2>我的收藏 <em>Wishlist</em></h2><a class="link" href="#favorites">全部 ${icon('arrow')}</a></div>
             <div class="wish-list">${likes.length?likes.slice(0,3).map(p=>`<a href="#place/${p.id}">
               <img src="${photo(p.art,true)}" alt=""><div><h3>${h(p.label)}</h3><span>${icon('pin')} ${h(p.region)}</span></div>${icon('right')}</a>`).join(''):
-              `<a class="discover-more" href="#explore"><img src="${photo('camera')}" alt=""><div>
+              `<a class="discover-more" href="#explore"><img src="${photo('camera',true)}" alt=""><div>
                 <h3>收藏下一站的风景</h3><span>探索目的地 ${icon('arrow')}</span></div></a>`}</div>
           </div>
         </div>
