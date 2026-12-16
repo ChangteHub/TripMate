@@ -72,7 +72,7 @@ static void api(const Request& request, Response& response) {
         } else if (path == "/api/plan") {
             send(response, generate(db, input));
         } else if (path == "/api/assistant") {
-            send(response, assist(db, input));
+            send(response, chat(db,owner,std::move(input)));
         } else if (path == "/api/weather") {
             send(response, weather(db, input));
         } else if (path == "/api/trips" && request.method == "GET") {
@@ -86,7 +86,13 @@ static void api(const Request& request, Response& response) {
             send(response, saveTrip(db, owner, input));
         } else {
             long long id = std::stoll(request.matches[1].str());
-            if (request.method == "DELETE") {
+            if(path.find("/chat")!=string::npos){
+                if(request.method=="GET"){
+                    auto before=request.has_param("before")?request.get_param_value("before"):"0";
+                    require(std::regex_match(before,std::regex("[0-9]{1,18}")),"无效的对话页码");
+                    send(response,chatPage(db,owner,id,std::stoll(before)));
+                }else send(response,updateTurn(db,owner,id,input));
+            } else if (request.method == "DELETE") {
                 db.query("DELETE FROM trips WHERE id=? AND id IN "
                          "(SELECT trip_id FROM web_owners WHERE owner=? AND revision=?)",
                          {id, owner, input.at("revision")});
@@ -114,6 +120,7 @@ int main() try {
     db.query("CREATE TABLE IF NOT EXISTS ai_usage (day TEXT PRIMARY KEY, calls INTEGER NOT NULL)");
     initAccounts(db);
     initCommunity(db);
+    initChat(db);
     Server server;
     server.set_payload_max_length(1024 * 1024);
     server.set_default_headers({{"X-Content-Type-Options","nosniff"},
@@ -124,6 +131,8 @@ int main() try {
     server.Post("/api/community/(submit|assess|review|withdraw)",api);
     server.Post("/api/account/(register|login|logout|profile|password|favorites)", api);
     server.Get("/api/trips/([0-9]{1,18})", api);
+    server.Get("/api/trips/([0-9]{1,18})/chat",api);
+    server.Post("/api/trips/([0-9]{1,18})/chat",api);
     server.Delete("/api/trips/([0-9]{1,18})", api);
     server.Post("/api/(trips|plan|weather|assistant)", api);
     auto host = env("TRIP_HOST", "127.0.0.1");

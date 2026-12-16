@@ -1,6 +1,6 @@
 import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,options,empty,tabs,modal,today,addDays,duration,money,draftKey } from './ui.js?v=2730dca49361'
 import { planContent } from './sections.js?v=172b37dae1c7'
-import { mountAssistant } from './assistant.js?v=77336f25ee90'
+import { mountAssistant } from './assistant.js?v=51241f5a077f'
 import { printable } from './print.js?v=c36d1438cbb2'
 
 export const preview = () => JSON.parse(sessionStorage.getItem(draftKey())||'null')
@@ -135,11 +135,14 @@ export function newTrip(selected,old) {
             const generated=keep?{}:await api('plan',request)
             if(!form.isConnected)return
             const name=place(request.destination_id).label
-            const retained=keep?t:{id:t.id,revision:t.revision}
+            const retained=keep?t:{id:t.id,revision:t.revision,chat:t.chat}
             const title=keep?t.title:name+(days<=10?'一二三四五六七八九十'[days-1]:days)+'日漫游'
             const next={...retained,...request,...generated,title,expenses:t.expenses||[],status:t.status||'准备中'}
             saveDraft(next)
-            if(!keep)sessionStorage.removeItem('tripmate-chat')
+            if(!keep){
+                sessionStorage.removeItem('tripmate-action:'+draftKey()+':'+(t.id||'new'))
+                sessionStorage.removeItem('tripmate-open:'+draftKey())
+            }
             location.hash='draft'
         } catch(err){error.textContent=err.message}
         finally{lock(false);button.innerHTML=original}
@@ -206,7 +209,7 @@ export async function myTrips() {
         const btn=e.target.closest('[data-delete]')
         if(!btn)return
         const trip=trips.find(t=>t.id===+btn.dataset.delete)
-        if(!confirm('永久删除「'+trip.title+'」及其行程、行李和消费记录？'))return
+        if(!confirm('永久删除「'+trip.title+'」及其行程、行李、消费和助手对话记录？'))return
         try{
             await api('trips/'+trip.id,{revision:trip.revision},'DELETE')
             if(preview()?.id===trip.id)sessionStorage.removeItem(draftKey())
@@ -320,11 +323,13 @@ export function showPlan(t) {
                 if(JSON.stringify(t)!==pending) {
                     t.id=saved.id
                     t.revision=saved.revision
+                    delete t.chat
                     saveDraft(t)
                     toast('保存期间有新修改，请再次保存')
                     return
                 }
-                if(assistant)assistant.saved(saved)
+                if(assistant)await assistant.saved()
+                if(!root.isConnected)return
                 if(location.hash==='#draft')sessionStorage.removeItem(draftKey())
                 if(location.hash==='#plan/'+saved.id)showPlan(saved)
                 else location.hash='plan/'+saved.id

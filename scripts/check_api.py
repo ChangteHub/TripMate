@@ -22,12 +22,14 @@ trip=dict(mode='local',departure='绵阳',destination_id=2301,start_date='2027-0
 class Provider(BaseHTTPRequestHandler):
     reply = None
     observations = []
+    last_context = None
     def log_message(self,*args):
         pass
 
     def do_POST(self):
         data=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         context=json.loads(data['messages'][-1]['content'])
+        Provider.last_context=context
         if 'observation' in context:
             Provider.observations.append(context['observation'])
         if self.reply=='slow':
@@ -109,6 +111,7 @@ def check_accounts(call,saved,work):
     second('account/login',dict(credentials,password=secrets.token_hex(12)),401)
     assert second('account/login',dict(credentials,username='traveler'))==result
     assert second(path)==saved
+    assert second(path+'/chat')['turns'][0]['question']=='记住我喜欢清静的小巷'
     second('account/profile',dict(nickname='小满'))
     second('account/favorites',dict(place_id=2301,liked=False))
     assert call('account')['favorites']==[2302]
@@ -116,6 +119,9 @@ def check_accounts(call,saved,work):
     other=client()
     other('account/register',dict(username='other',password=secrets.token_hex(12)))
     other(path,expected=404)
+    other(path+'/chat',expected=404)
+    other(path+'/chat',dict(turn_id=1,status='不允许'),404)
+    other('assistant',dict(trip_id=saved['id'],revision=saved['revision'],day=1),404)
     other('trips',saved,409)
     assert not other('account')['favorites'] and not other('trips')
     next_password=secrets.token_hex(12)
@@ -127,6 +133,7 @@ def check_accounts(call,saved,work):
     assert call(path)==saved
     call('account/logout',{})
     call(path,expected=404)
+    call(path+'/chat',expected=404)
     assert not call('trips')
     with sqlite3.connect(work/'data/tripmate.db') as db:
         assert db.execute('SELECT count(*) FROM web_sessions').fetchone()[0]==1
@@ -134,6 +141,7 @@ def check_accounts(call,saved,work):
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
     db.close()
     call('account/login',dict(credentials,password=next_password))
+    assert call(path+'/chat')['turns'][0]['question']=='记住我喜欢清静的小巷'
     check_community(call,other,work)
     return other
 
@@ -158,7 +166,7 @@ def check_tools(call,request,updated):
         Provider.reply=reply
         return call('assistant',dict(request,message=message),status)
     for text in ('不要取消第一天的行程','如果放弃第一天的行程呢？','放弃这条建议','取消第一天和第二天'):
-        assert ask(text,dict(tool='reply',reply='咨询'))==dict(tool='reply',reply='咨询')
+        assert ask(text,dict(tool='reply',reply='咨询'))['tool']=='reply'
     assert '行程未变' in ask('换个安排',dict(reply='已为你调整行程'))['reply']
     for response in [dict(day=1,items=[],reply='自由活动'),dict(tool='clear_day',day=1,apply=True)]:
         patch=ask('这天只想休息',response)
@@ -179,6 +187,39 @@ def check_tools(call,request,updated):
     print('PASS tool observation, guardrails, no model auto-apply and saved empty day')
 
 
+def check_memory(call,request,updated,work):
+    rid=updated['id']
+    path=f'trips/{rid}/chat'
+    assert call(path)['turns'][0]['question']=='记住我喜欢清静的小巷'
+    # A second plan has the exact same title, dates and destination.
+    draft={k:v for k,v in updated.items() if k not in ('id','revision')}
+    turns=[dict(question='我喜欢海边'+str(i),answer='好的',day=2,detail='',status='') for i in range(35)]
+    other=call('trips',dict(draft,chat=turns))
+    other_path='trips/'+str(other['id'])
+    page=call(other_path+'/chat')
+    assert page['more'] and len(page['turns'])==30
+    older=call(other_path+'/chat?before='+str(page['turns'][0]['id']))
+    assert not older['more'] and len(older['turns'])==5
+    assert [t['question'] for t in older['turns']+page['turns']]==[t['question'] for t in turns]
+    call(path,dict(turn_id=page['turns'][0]['id'],status='交叉写入'),404)
+    prompt=dict(request,trip_id=rid,revision=updated['revision'],message='放弃第一天的行程')
+    for _ in range(10):call('assistant',prompt)
+    Provider.reply=dict(tool='reply',reply='知道了')
+    call('assistant',dict(prompt,message='我的偏好是什么？',history=turns))
+    context=Provider.last_context
+    assert 'trip_id' not in context and 'revision' not in context
+    assert context['history'][0]['question']=='记住我喜欢清静的小巷'
+    assert '海边' not in str(context['history'])
+    assert all('id' not in t for t in context['history'])
+    call('assistant',dict(prompt,revision=0),409)
+    assert len(call(path)['turns'])==12
+    with sqlite3.connect(work/'data/tripmate.db') as db:
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("DELETE FROM trips WHERE id=?",(other['id'],))
+        assert not db.execute('SELECT * FROM web_chat_turns WHERE trip_id=?',(other['id'],)).fetchall()
+    print('PASS conversation isolation, older preferences, pagination, transfer, relogin and cascade')
+
+
 def check(work,provider):
     options=dict(AI_KEY='test',AI_MODEL='fake',AI_URL=f'http://127.0.0.1:{provider.server_port}/',
                  AI_DAILY_LIMIT='6',AI_TIMEOUT_SECONDS='1')
@@ -190,7 +231,8 @@ def check(work,provider):
         assert not call('weather',trip)['forecast']
         generated=call('plan',trip)
         generated['packing_items'][0]['is_packed']=1
-        saved=call('trips',{**trip,**generated,'expenses':[dict(amount=48.99,category='餐饮')]})
+        first=dict(question='记住我喜欢清静的小巷',answer='好',day=1,detail='',status='')
+        saved=call('trips',{**trip,**generated,'chat':[first],'expenses':[dict(amount=48.99,category='餐饮')]})
         path='trips/'+str(saved['id'])
         client()(path,expected=404)
         call('trips',{**saved,'itinerary_items':saved['itinerary_items']*2},400)
@@ -233,6 +275,7 @@ def check(work,provider):
         p.terminate()
         p.wait()
         p=run_server(work,PORT,**dict(options,AI_DAILY_LIMIT='30'))
+        check_memory(call,request,updated,work)
         check_tools(call,request,updated)
         sample=dict(province_id=23,city='绵阳市',description='推荐在涪江边散步，参观当地博物馆。',source='https://www.mianyang.gov.cn/',
                     spots=[dict(name='绵阳市博物馆',summary='可以了解本地历史文化')])

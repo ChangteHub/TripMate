@@ -20,6 +20,8 @@ body:has(#assistant[open]){overflow:hidden}
 .chat-city select{border:1px solid #fffa;background:#09384873;border-radius:22px;padding:.35em .6em; margin-left:.6em}
 .chat-city option{background:white;color:var(--ink)}
 .messages{padding:1.25em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.chat-older{margin:0 auto 1.2em;font-size:.85em}
+.messages [hidden]{display:none}
 .bubble,.proposal{padding:.88em 1em;background:white;border:1px solid #ebe7df;border-radius:18px 18px 18px 4px;font-size:.96em;line-height:1.65;margin-bottom:.9em;overflow-wrap:anywhere}
 .bubble{width:fit-content;max-width:92%;white-space:pre-wrap}
 .bubble.mine{background:var(--teal);color:white;margin-left:auto;border-radius:18px 18px 4px;border:none}
@@ -51,6 +53,7 @@ body:has(#assistant[open]){overflow:hidden}
 .day-summary button:hover:enabled{background:#cdeae4}
 .chat-city select{min-width:0;max-width:100%;flex-shrink:0;margin-left:auto}
 .chat-city .ico{flex:none}
+.chat-city span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .chat-city{overflow-wrap:anywhere}
 .composer small{display:block;font-size:.74em;color:#536666;margin-top:.65em}
 @media(max-width:800px){

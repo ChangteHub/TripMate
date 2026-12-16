@@ -18,7 +18,7 @@ export function mountAssistant(t,view,replaceDay){
     panel.innerHTML=`<div class="chat-cover">
         <div class="between"><span>${icon('star')} Agnes AI</span><button aria-label="关闭旅行助手">${icon('close')}</button></div>
         <h2 id="assistant-title">旅行助手</h2>
-        <div class="chat-city">${icon('pin')} ${h(place(t.destination_id).label)}
+        <div class="chat-city">${icon('pin')} <span title="${h(place(t.destination_id).label)}">${h(t.title||place(t.destination_id).label)}</span>
         <select aria-label="当前行程日期">${options(dates,view.day)}</select></div>
     </div>
     <section role="log" aria-live="polite" class="messages">
@@ -32,41 +32,110 @@ export function mountAssistant(t,view,replaceDay){
         <section class="day-summary between"><span></span><button type="button">清空当天行程</button></section>
         <div><textarea aria-label="向旅行助手提问" rows="2" placeholder="告诉我你的想法…" maxlength="500" required></textarea>
         <button class="primary" aria-label="发送">${icon('plane')}</button></div>
-        <small>咨询和重排会发送旅行需求、活动和近期对话给 Agnes。</small>
+        <small>${t.id?'对话随本计划保存':'对话保留在草稿，保存方案后同步'} · 咨询和重排会向 Agnes 发送行程和相关对话。</small>
     </form>`
     app.append(panel)
     const messages=$('.messages',panel), input=$('textarea',panel), form=$('form',panel)
     const selector=$('select',panel), submit=$('.primary',form)
-    const scope=trip=>[draftKey(),trip.id||0,trip.destination_id,trip.start_date,trip.end_date].join(':')
-    const history=[]
+    const history=t.id?[]:(t.chat??=[])
+    const path=()=>'trips/'+t.id+'/chat'
+    const localCard='tripmate-action:'+draftKey()+':'+(t.id||'new')
+    const saveButton=$('#save')
     const scroll=()=>messages.scrollTop=messages.scrollHeight
     if(window.ResizeObserver){
-        // Keep the latest actions in view when the keyboard changes the dialog height.
         const observer=new ResizeObserver(()=>{if(panel.open)scroll()})
         observer.observe(messages)
     }
+    const line=(text,kind='')=>{
+        const node=document.createElement('p')
+        node.className='bubble '+kind
+        node.textContent=text
+        return node
+    }
     const bubble=(text,kind='')=>{
-        const line=document.createElement('p')
-        line.className='bubble '+kind
-        line.textContent=text
-        messages.append(line)
+        const node=line(text,kind)
+        messages.append(node)
         scroll()
-        return line
+        return node
     }
-    // Keep only the last conversation in this tab, separate from the saved itinerary.
-    function remember(trip=t){
-        try{
-            sessionStorage.setItem('tripmate-chat',JSON.stringify({scope:scope(trip),turns:history.slice(-6)}))
-        }catch{} // A full cache must never prevent saving a trip.
-    }
-    try{
-        const cached=JSON.parse(sessionStorage.getItem('tripmate-chat'))
-        if(cached?.scope===scope(t))for(const turn of cached.turns){
-            history.push(turn)
-            bubble(turn.question,'mine')
-            bubble(turn.answer+(turn.status?'\n'+turn.status:''))
+    let writes=Promise.resolve()
+    function remember(turn){
+        if(!t.id){
+            if(panel.isConnected&&location.hash==='#draft'){
+                try{sessionStorage.setItem(draftKey(),JSON.stringify(t))}
+                catch{bubble('浏览器存储空间不足，请先保存这份方案。','error')}
+            }
+        }else if(turn?.id){
+            const body={turn_id:turn.id,status:turn.status}
+            writes=writes.then(()=>api(path(),body)).catch(()=>bubble('这次操作状态未能同步，请以行程面板为准。','error'))
         }
-    }catch{}
+    }
+    function cacheAction(data){
+        try{
+            if(data)sessionStorage.setItem(localCard,JSON.stringify(data))
+            else sessionStorage.removeItem(localCard)
+        }catch{}
+    }
+    let ready=false,loading=false
+    const older=document.createElement('button')
+    older.className='chat-older link'
+    older.textContent='查看更早的对话'
+    older.hidden=true
+    messages.prepend(older)
+    const savedLine=turn=>line([turn.answer,turn.detail?'第 '+turn.day+' 天 · 当时的建议\n'+turn.detail:'',turn.status].filter(Boolean).join('\n'))
+    async function load(earlier=false){
+        if(loading)return
+        loading=true
+        older.disabled=true
+        if(!earlier){
+            submit.disabled=true
+            showDay(view.day)
+            older.hidden=false
+            older.textContent='正在读取本计划的对话…'
+        }
+        try{
+            const page=t.id?await api(path()+(earlier?'?before='+history[0].id:'')):{turns:history,more:false}
+            if(!panel.isConnected)return
+            const height=messages.scrollHeight
+            older.hidden=!page.more
+            older.textContent='查看更早的对话'
+            if(t.id)history.unshift(...page.turns)
+            const prompts=$('.prompts',messages)
+            const greeting=prompts.previousElementSibling
+            if(history.length)prompts.hidden=greeting.hidden=true
+            const block=document.createDocumentFragment()
+            let cached
+            if(!earlier){
+                try{cached=JSON.parse(sessionStorage.getItem(localCard))}catch{}
+            }
+            for(const turn of page.turns){
+                block.append(line(turn.question,'mine'))
+                const key=turn.id??history.indexOf(turn)
+                if(cached && cached.key===key && cached.question===turn.question && cached.version===stamp() &&
+                   cached.status===turn.status && cached.result.day<=duration(t)){
+                    block.append(line(turn.answer))
+                    messages.append(block)
+                    proposal(cached.result,cached.version,turn,cached)
+                }else block.append(savedLine(turn))
+            }
+            if(earlier){
+                older.after(block)
+                messages.scrollTop+=messages.scrollHeight-height
+            }else{
+                messages.append(block)
+                ready=true
+                scroll()
+            }
+        }catch{
+            older.hidden=false
+            older.textContent='对话加载失败，点击重试'
+        }finally{
+            older.disabled=false
+            if(!earlier){submit.disabled=!ready;showDay(+selector.value)}
+            loading=false
+        }
+    }
+    older.onclick=()=>load(ready)
     const stamp=()=>JSON.stringify([context(t),t.itinerary_items])
     let pending=null,undo=null
     const summary=$('.day-summary',panel)
@@ -83,10 +152,10 @@ export function mountAssistant(t,view,replaceDay){
         form.requestSubmit()
         input.value=unsent
     }
-    function proposal(result,version,turn){
+    function proposal(result,version,turn,replay=null){
         const {day,items}=result
         if(stamp()!==version){turn.status='行程已变更，未应用这次调整';bubble(turn.status);return}
-        const previous=t.itinerary_items.filter(x=>x.day_number===day)
+        const previous=replay?.previous??t.itinerary_items.filter(x=>x.day_number===day)
         const clear=items.length===0
         showDay(day)
         pending?.finish('已由新的建议替代')
@@ -100,11 +169,15 @@ export function mountAssistant(t,view,replaceDay){
             <footer><button class="secondary">保留原安排</button><button class="primary">${clear?'确认清空':'应用到第 '+day+' 天'}</button></footer>`
         messages.append(card)
         const actions=$('footer',card)
-        turn.status='仅预览，未应用'
+        function cache(applied){
+            cacheAction({key:turn.id??history.indexOf(turn),question:turn.question,status:turn.status,
+                version:stamp(),previous,applied,result:{day,items}})
+        }
         function finish(text){
             actions.textContent=turn.status=text
             if(pending?.finish===finish)pending=null
-            remember()
+            cacheAction(null)
+            remember(turn)
         }
         function update(next,restoring=false){
             try{
@@ -121,6 +194,9 @@ export function mountAssistant(t,view,replaceDay){
             if(!update(items))return
             pending=null
             undo?.finish('已应用到草稿，后续有新修改')
+            offerUndo()
+        }
+        function offerUndo(){
             const applied=stamp()
             const title=clear?'已清空':'已更新'
             $('b',card).textContent=`第 ${day} 天 · ${title}${clear?' '+previous.length+' 项活动':''}`
@@ -138,15 +214,22 @@ export function mountAssistant(t,view,replaceDay){
             }
             $('[data-undo]',actions).onclick=restore
             undo={finish,restore}
-            remember()
+            if(!replay?.applied){cache(true);remember(turn)}
             scroll()
         }
+        if(replay?.applied){offerUndo();return}
         pending={finish,apply}
         $('.secondary',card).onclick=()=>finish('已保留原安排，未应用建议')
         $('.primary',card).onclick=apply
-        if(result.apply===true&&result.tool==='clear_day'&&clear)apply()
+        if(!replay){
+            cache(false)
+            if(result.apply===true&&result.tool==='clear_day'&&clear)apply()
+        }
         scroll()
     }
+    const openKey='tripmate-open:'+draftKey()
+    const identity=()=>location.hash+'|'+(t.id||'new')
+    panel.onclose=()=>sessionStorage.removeItem(openKey)
     panel.querySelector('.chat-cover button').onclick=()=>panel.close()
     panel.onclick=e=>{if(e.target===panel)panel.close()}
     input.onkeydown=e=>{
@@ -183,17 +266,20 @@ export function mountAssistant(t,view,replaceDay){
             pending.apply()
             return
         }
-        submit.disabled=selector.disabled=true
+        saveButton.disabled=submit.disabled=selector.disabled=true
         showDay(day)
         const waiting=bubble('正在查看第 '+day+' 天的行程…','pending')
         try{
-            const answer=await api('assistant',{trip,day,message,history:history.slice(-3)})
+            await writes
+            const memory=t.id?{trip_id:t.id,revision:t.revision}:
+                {draft_turns:history.slice(-128).map(x=>({...x,question:[...x.question].slice(0,160).join(''),
+                    answer:[...x.answer].slice(0,140).join(''),detail:[...x.detail].slice(0,80).join('')}))}
+            const answer=await api('assistant',{trip,day,message,...memory})
             if(!panel.isConnected)return
             waiting.remove()
             bubble(answer.reply)
-            const turn={question:message.slice(0,240),answer:answer.reply.slice(0,360)}
+            const turn=answer.turn
             history.push(turn)
-            if(history.length>6)history.shift()
             if(Array.isArray(answer.items))proposal(answer,version,turn)
             else if(answer.tool==='read_day')showDay(answer.day)
             remember()
@@ -202,20 +288,30 @@ export function mountAssistant(t,view,replaceDay){
             waiting.className='bubble error'
             if(!input.value)input.value=message
         }finally{
-            submit.disabled=selector.disabled=false
+            saveButton.disabled=submit.disabled=selector.disabled=false
+            if(panel.open)sessionStorage.setItem(openKey,identity())
             showDay(+selector.value)
             scroll()
         }
     }
-    return {
+    const controller={
         open(){
+            if(saveButton.disabled&&!submit.disabled)return
             if(!submit.disabled)showDay(view.day)
+            $('.chat-city span',panel).textContent=t.title||place(t.destination_id).label
             panel.showModal()
+            sessionStorage.setItem(openKey,identity())
+            if(!ready)load()
             scroll()
         },
-        saved(trip){
+        async saved(){
             if(undo)undo.finish('已保存方案')
-            remember(trip)
+            cacheAction(null)
+            await writes
         }
     }
+    if(sessionStorage.getItem(openKey)===identity()){
+        queueMicrotask(()=>{if(panel.isConnected)controller.open()})
+    }
+    return controller
 }

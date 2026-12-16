@@ -192,6 +192,7 @@ Json saveTrip(Database& db, const string& owner, Json trip) {
                  "status,plan_status,plan_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",values);
         id = db.lastId();
         db.query("INSERT INTO web_owners VALUES(?,?,1)",{id,owner});
+        if(trip.contains("chat"))importChat(db,id,trip.at("chat"));
     }
     for (auto& [table,fields] : detailFields) {
         db.query("DELETE FROM "+table+" WHERE trip_id=?",{id});

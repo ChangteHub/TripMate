@@ -1,5 +1,5 @@
 import { $,app,api,state,escape as h,icon,flight,photo,place,heart,cards,banner,tabs,options,empty,toast,dialog } from './ui.js?v=2730dca49361'
-import { newTrip,myTrips,showPlan,preview } from './planner.js?v=815717232fb7'
+import { newTrip,myTrips,showPlan,preview } from './planner.js?v=05e6fbb284b0'
 import { photoIds } from './photos.js?v=91667d852b93'
 import { accountPage,guestFavorites } from './account.js?v=5c10b30ba1e4'
 import { community } from './community.js?v=acb2a89d5fd8'
