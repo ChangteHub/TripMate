@@ -25,6 +25,7 @@ body:has(#assistant[open]){overflow:hidden}
 .bubble.mine{background:var(--teal);color:white;margin-left:auto;border-radius:18px 18px 4px;border:none}
 .bubble.pending{color:var(--teal)}
 .prompts{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:1em}
+.prompts[hidden]{display:none}
 .prompts button{font-size:.9em;background:#e2f1ed;color:#056465;border-radius:24px;padding:.52em .92em}
 .prompts button:hover{background:#cae6df}
 .proposal{border:1px solid #a5ccc5;border-radius:16px}
@@ -32,13 +33,25 @@ body:has(#assistant[open]){overflow:hidden}
 .proposal p{font-size:.87em;color:#526566;line-height:1.6;margin:.4em 0}
 .proposal>div{padding:.64em 0;border-top:1px solid #e6eeeb}
 .proposal time{font-size:.89em;margin-right:1em}
-.proposal footer{display:flex;justify-content:space-between;align-items:center;font-size:.9em;color:var(--teal);height:auto;line-height:1.4;gap:.5em}
+.proposal footer{display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:.9em;color:var(--teal);height:auto;line-height:1.4;gap:.6em}
+.proposal footer:not(:has(button)){display:block}
+.proposal footer span{white-space:nowrap}
+.proposal footer .link{justify-self:end}
+.proposal footer :is(.secondary,.primary){padding:.7em .45em}
 .proposal button{font-size:1em}
 .composer{padding:.9em 1.2em max(.9em,env(safe-area-inset-bottom));border-top:1px solid #e9e5dd}
 .composer>div{display:flex;gap:.7em;align-items:center;border:1px solid #bfceca;border-radius:20px;padding:.68em .8em;background:white}
 .composer>div:focus-within{border-color:var(--teal)}
 .composer textarea{resize:none;flex:1;outline:none}
-.composer button{width:2.65em;height:2.65em;padding:0}
+.composer .primary{width:2.65em;height:2.65em;padding:0}
+.composer textarea{min-width:0}
+.day-summary{font-size:.87em;color:#456765;margin-bottom:.7em}
+.day-summary button{color:#08676a;padding:.3em .7em;border-radius:2em;background:#e2f1ed}
+.day-summary button:disabled{opacity:.48}
+.day-summary button:hover:enabled{background:#cdeae4}
+.chat-city select{min-width:0;max-width:100%;flex-shrink:0;margin-left:auto}
+.chat-city .ico{flex:none}
+.chat-city{overflow-wrap:anywhere}
 .composer small{display:block;font-size:.74em;color:#536666;margin-top:.65em}
 @media(max-width:800px){
   .season-wrap:has(#ask) .season{height:100%;margin-top:0}
@@ -46,6 +59,10 @@ body:has(#assistant[open]){overflow:hidden}
   #notice{font-size:.7em}
 }
 @media(max-width:600px){
+  .messages{padding:.95em}
+  .proposal{padding:.85em}
+  .proposal footer{font-size:.86em}
+  .chat-city{font-size:.83em}
   .season-wrap:has(#ask) .season{padding:1em}
   #ask{position:fixed;right:1em;bottom:max(1.4em,env(safe-area-inset-bottom));top:auto;z-index:2;background:var(--teal);color:white;border:1px solid #fff9}
   #ask:hover{background:#004d54}
@@ -54,6 +71,12 @@ body:has(#assistant[open]){overflow:hidden}
   .chat-cover h2{margin:.15em 0 .4em;font-size:1.65em}
   .mode{gap:.25em}
   .mode select{max-width:8em}
+}
+@media(max-width:370px){
+  .chat-city{flex-wrap:wrap}
+  .chat-city select{margin-left:0}
+  .proposal footer{grid-template-columns:auto auto}
+  .proposal footer span{white-space:normal}
 }
 @media(prefers-reduced-motion:no-preference){
   #assistant[open]{animation:slide-in .24s ease-out}

@@ -21,17 +21,22 @@ trip=dict(mode='local',departure='绵阳',destination_id=2301,start_date='2027-0
 
 class Provider(BaseHTTPRequestHandler):
     reply = None
+    observations = []
     def log_message(self,*args):
         pass
 
     def do_POST(self):
-        self.rfile.read(int(self.headers["Content-Length"]))
+        data=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        context=json.loads(data['messages'][-1]['content'])
+        if 'observation' in context:
+            Provider.observations.append(context['observation'])
         if self.reply=='slow':
             time.sleep(1.6)
             return
         self.send_response(429 if self.reply=='limit' else 200)
         self.end_headers()
-        content=json.dumps(self.reply) if isinstance(self.reply,dict) else self.reply
+        reply=self.reply.pop(0) if isinstance(self.reply,list) else self.reply
+        content=json.dumps(reply) if isinstance(reply,dict) else reply
         self.wfile.write(json.dumps({'choices':[{'message':{'content':content}}]}).encode())
 
 
@@ -133,6 +138,47 @@ def check_accounts(call,saved,work):
     return other
 
 
+def check_agent(call,request,path,saved):
+    def ask(message,status=200,**overrides):
+        return call('assistant',{**request,'message':message,**overrides},status)
+    # Exact clear commands are local even with the daily model quota exhausted.
+    for text in ('放弃第一天的行程','请帮我把第 1 天的活动清空','清空 Day 1','取消首日安排'):
+        result=ask(text,day=2)
+        assert result['day']==1 and result['items']==[] and result['apply'] and result['tool']=='clear_day'
+    ask('清空第4天的行程',400)
+    empty=dict(request['trip'],itinerary_items=[])
+    assert 'items' not in ask('清空当天行程',trip=empty)
+    assert call(path)==saved
+    print('PASS explicit day selection, empty day, zero quota and no implicit writes')
+
+
+def check_tools(call,request,updated):
+    items=request['trip']['itinerary_items']
+    def ask(message,reply,status=200):
+        Provider.reply=reply
+        return call('assistant',dict(request,message=message),status)
+    for text in ('不要取消第一天的行程','如果放弃第一天的行程呢？','放弃这条建议','取消第一天和第二天'):
+        assert ask(text,dict(tool='reply',reply='咨询'))==dict(tool='reply',reply='咨询')
+    assert '行程未变' in ask('换个安排',dict(reply='已为你调整行程'))['reply']
+    for response in [dict(day=1,items=[],reply='自由活动'),dict(tool='clear_day',day=1,apply=True)]:
+        patch=ask('这天只想休息',response)
+        assert patch['items']==[] and not patch['apply']
+    patch=ask('看看第二天，帮我晚点出发',[dict(tool='read_day',day=2),
+        dict(tool='replace_day',items=[items[0]],reply='建议',day=2,apply=True)])
+    assert not patch['apply'] and patch['items'][0]['day_number']==2
+    assert items[0]['start_time'] in patch['reply']
+    assert Provider.observations[-1]['items']==[x for x in items if x['day_number']==2]
+    ask('调整行程',dict(tool='clear_day',day=8),400)
+    ask('调整行程',dict(tool='save_trip',day=1),400)
+    ask('调整行程',dict(tool='read_day',day=1),502)
+    kept=[x for x in updated['itinerary_items'] if x['day_number']!=1]
+    result=call('trips',dict(updated,itinerary_items=kept))
+    reopened=call('trips/'+str(result['id']))
+    assert reopened==result and reopened['start_date']==updated['start_date']
+    assert [(x['name'],x['day_number']) for x in reopened['itinerary_items']]==[(x['name'],x['day_number']) for x in kept]
+    print('PASS tool observation, guardrails, no model auto-apply and saved empty day')
+
+
 def check(work,provider):
     options=dict(AI_KEY='test',AI_MODEL='fake',AI_URL=f'http://127.0.0.1:{provider.server_port}/',
                  AI_DAILY_LIMIT='6',AI_TIMEOUT_SECONDS='1')
@@ -168,6 +214,7 @@ def check(work,provider):
         Provider.reply=dict(reply='错配',day=1,items=[dict(items[0],name='错误的景点名称')])
         call('assistant',request,400)
         call('plan',ai,429)
+        check_agent(call,request,path,updated)
         assert call('plan',trip)['advice']['mode']=='local'
         assert call(path)==updated
         print('PASS malformed JSON, upstream 429, timeout, size, max stops, duplicate/place checks, daily cap, fallback')
@@ -185,7 +232,8 @@ def check(work,provider):
         print('PASS registration, guest transfer, login, favorites, account isolation, password rotation and logout')
         p.terminate()
         p.wait()
-        p=run_server(work,PORT,**dict(options,AI_DAILY_LIMIT='12'))
+        p=run_server(work,PORT,**dict(options,AI_DAILY_LIMIT='30'))
+        check_tools(call,request,updated)
         sample=dict(province_id=23,city='绵阳市',description='推荐在涪江边散步，参观当地博物馆。',source='https://www.mianyang.gov.cn/',
                     spots=[dict(name='绵阳市博物馆',summary='可以了解本地历史文化')])
         entry=mod('community/submit',sample)

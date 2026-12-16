@@ -1,6 +1,6 @@
 import { $,app,state,api,toast,escape as h,icon,flight,place,photo,banner,options,empty,tabs,modal,today,addDays,duration,money,draftKey } from './ui.js?v=2730dca49361'
 import { planContent } from './sections.js?v=172b37dae1c7'
-import { mountAssistant } from './assistant.js?v=ad4f9cc2a767'
+import { mountAssistant } from './assistant.js?v=77336f25ee90'
 import { printable } from './print.js?v=c36d1438cbb2'
 
 export const preview = () => JSON.parse(sessionStorage.getItem(draftKey())||'null')
@@ -139,6 +139,7 @@ export function newTrip(selected,old) {
             const title=keep?t.title:name+(days<=10?'一二三四五六七八九十'[days-1]:days)+'日漫游'
             const next={...retained,...request,...generated,title,expenses:t.expenses||[],status:t.status||'准备中'}
             saveDraft(next)
+            if(!keep)sessionStorage.removeItem('tripmate-chat')
             location.hash='draft'
         } catch(err){error.textContent=err.message}
         finally{lock(false);button.innerHTML=original}
@@ -278,10 +279,18 @@ export function showPlan(t) {
         })
     }
     $('#title').onclick=rename
-    const openAssistant=state.ai && mountAssistant(t,view,(day,items)=>{
+    const assistant=state.ai && mountAssistant(t,view,(day,items,restoring)=>{
         const previous=t.itinerary_items
-        t.itinerary_items=previous.filter(x=>x.day_number!==day).concat(items)
-        if(!draft()){t.itinerary_items=previous;return false}
+        const originals=previous.filter(x=>x.day_number===day)
+        const revised=restoring?items:items.map(x=>{
+            const index=originals.findIndex(old=>old.name===x.name && (old.attraction_id??null)===(x.attraction_id??null))
+            return index<0?x:{...originals.splice(index,1)[0],...x}
+        })
+        t.itinerary_items=previous.filter(x=>x.day_number!==day).concat(revised)
+            .sort((a,b)=>a.day_number-b.day_number||a.start_time.localeCompare(b.start_time))
+        try{
+            if(!draft()){t.itinerary_items=previous;return false}
+        }catch(err){t.itinerary_items=previous;throw err}
         tab=0
         view.day=day
         $('.tabs .active').classList.remove('active')
@@ -290,7 +299,7 @@ export function showPlan(t) {
         return true
     })
     app.onclick=e=>{
-        if(e.target.closest('#ask'))openAssistant()
+        if(e.target.closest('#ask'))assistant.open()
         const jump=e.target.closest('[data-jump],[data-section]')
         if(jump){
             tab=+(jump.dataset.jump??jump.dataset.section)
@@ -315,6 +324,7 @@ export function showPlan(t) {
                     toast('保存期间有新修改，请再次保存')
                     return
                 }
+                if(assistant)assistant.saved(saved)
                 if(location.hash==='#draft')sessionStorage.removeItem(draftKey())
                 if(location.hash==='#plan/'+saved.id)showPlan(saved)
                 else location.hash='plan/'+saved.id

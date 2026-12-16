@@ -36,5 +36,7 @@ int checkRequest(Database&, const Json& request);
 void validatePlan(Database&, const Json& trip, int days, bool fromAi);
 Json generate(Database&, const Json& request);
 Json assist(Database&, const Json& request);
+Json tripContext(Database&, const Json& request);
+Json completion(Database&, const string& prompt, const Json& context, int tokens);
 Json weather(Database&, const Json& request);
 bool aiEnabled();
